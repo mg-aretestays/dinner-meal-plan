@@ -391,6 +391,7 @@
   <ul id="mealPickerList" class="meal-picker-list"></ul>
 </div>
 
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
@@ -1647,6 +1648,203 @@ function deleteRecipe(k){
   renderAllRecipes(); renderOverview(); renderRecipes(); renderGrocery('A'); renderGrocery('B');
   toast("Recipe deleted");
 }
+/* ---------- Share a recipe as PDF (browser print → Save as PDF; links stay clickable) ---------- */
+function noteLinkHTML(t){
+  return escHTML(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>");
+}
+function recipePdfHTML(d){
+  const ing = d.ing.map(g=>(g.heading?`<h3>${escHTML(g.heading)}</h3>`:"")+`<ul>${g.rows.map(r=>`<li>${escHTML(r.text)}</li>`).join("")}</ul>`).join("");
+  const steps = `<ol>${d.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>`;
+  const src = d.url ? `<a href="${escHTML(d.url)}">${escHTML(d.src||d.url)}</a>` : escHTML(d.src||"");
+  const meta = [d.serves?"Serves "+escHTML(d.serves):"", src?"Source: "+src:""].filter(Boolean).join(" · ");
+  const notes = d.note ? `<h2>Notes</h2><div class="notes">${noteLinkHTML(d.note)}</div>` : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escHTML(d.title)}</title><style>
+    @page{margin:18mm 16mm}
+    *{box-sizing:border-box}
+    body{font:11pt/1.5 Georgia,'Times New Roman',serif;color:#222;margin:0}
+    h1{font-size:22pt;margin:0 0 4px;line-height:1.2}
+    .meta{color:#666;font-size:10pt;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #ccc}
+    h2{font-size:13pt;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:#444}
+    h3{font-size:11pt;margin:10px 0 2px}
+    ul,ol{margin:0;padding-left:22px}
+    li{margin-bottom:4px;break-inside:avoid}
+    ol li{margin-bottom:8px}
+    a{color:#0b5cad;word-break:break-all}
+    .notes{background:#f4f4f4;border-radius:6px;padding:10px 12px;font-size:10.5pt}
+  </style></head><body>
+    <h1>${escHTML(d.title)}</h1><div class="meta">${meta}</div>
+    <h2>Ingredients</h2>${ing}
+    <h2>Instructions</h2>${steps}
+    ${notes}
+  </body></html>`;
+}
+function printRecipePdf(d){
+  const f=document.createElement("iframe");
+  f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  f.srcdoc=recipePdfHTML(d);
+  const oldTitle=document.title;
+  f.onload=()=>{
+    const w=f.contentWindow;
+    document.title=d.title;   // suggested PDF filename
+    const done=()=>{ document.title=oldTitle; setTimeout(()=>f.remove(),500); };
+    w.addEventListener("afterprint",done);
+    try{ w.focus(); w.print(); }catch(e){ done(); toast("Couldn't open the print dialog"); }
+  };
+  document.body.appendChild(f);
+  toast("Choose “Save as PDF” in the print window");
+}
+
+/* Real PDF file (jsPDF) → phone share sheet. Falls back to print if the library didn't load. */
+function pdfClean(t){
+  const m={"⅓":"1/3","⅔":"2/3","⅛":"1/8","⅜":"3/8","⅝":"5/8","⅞":"7/8","⅕":"1/5","⅙":"1/6","→":"->","≈":"~","−":"-"," ":" "," ":" "," ":" "};
+  return String(t).replace(/[⅓⅔⅛⅜⅝⅞⅕⅙→≈−   ]/g,c=>m[c])
+    .replace(/[^ -~¡-ÿ–—‘’“”•…\n]/g,"");
+}
+async function sharePdf(d){
+  if(!(window.jspdf&&window.jspdf.jsPDF)){ printRecipePdf(d); return; }
+  const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"});
+  // palette mirrors the app's CSS variables
+  const C={bg:[246,245,241],card:[255,255,255],ink:[35,32,27],muted:[111,106,96],line:[230,226,217],accent:[47,111,79],chip:[239,236,228]};
+  const W=612,H=792,O=28,PAD=26,CL=O+PAD,CR=W-O-PAD,TOP=O+PAD,BOT=H-O-PAD;
+  const font=b=>doc.setFont("helvetica",b?"bold":"normal");
+  const info={boxes:[],lastY:TOP,pages:1};
+
+  function run(dry){
+    let page=1,y=TOP,box=null;
+    const D=(fn)=>{ if(!dry) fn(); };
+    function base(){
+      doc.setFillColor(...C.bg); doc.rect(0,0,W,H,"F");
+      const bottom = page===info.pages ? Math.min(info.lastY+PAD,H-O) : H-O;
+      doc.setFillColor(...C.card); doc.setDrawColor(...C.line); doc.setLineWidth(.8);
+      doc.roundedRect(O,O,W-2*O,bottom-O,12,12,"FD");
+      info.boxes.filter(b=>b.page===page).forEach(b=>{ doc.setFillColor(...C.chip); doc.roundedRect(CL,b.y0,CR-CL,b.y1-b.y0,8,8,"F"); });
+    }
+    if(!dry) base();
+    function newPage(){
+      if(box){ box.y1=BOT+4; if(dry) info.boxes.push(box); box={page:page+1,y0:TOP-4,y1:0}; }
+      page++; y=TOP+(box?6:0);
+      if(!dry){ doc.addPage(); base(); }
+    }
+    function ensure(h){ if(y+h>BOT) newPage(); }
+    const inset=()=>box?12:0;
+
+    // rich text: **bold**, bare URLs become links; wraps by word, long URLs wrap by character
+    function rich(str,size,indent,o){
+      o=o||{}; const lh=size*1.45;
+      doc.setFontSize(size);
+      pdfClean(str).split("\n").forEach(line=>{
+        const L=CL+indent+inset(), R=CR-inset();
+        if(!line.trim()){ y+=lh*0.55; return; }
+        ensure(lh); y+=lh*0.78; let x=L;
+        const nl=()=>{ y+=lh; if(y>BOT+lh*0.2){ newPage(); y+=lh*0.78; } x=CL+indent+inset(); };
+        line.split(/(\*\*.+?\*\*|https?:\/\/[^\s]+)/).filter(Boolean).forEach(tok=>{
+          const isLink=/^https?:\/\//.test(tok), bold=/^\*\*.+\*\*$/.test(tok), isBold=bold||o.bold;
+          const text=bold?tok.slice(2,-2):tok;
+          font(isBold); doc.setFontSize(size);
+          const draw=(t,link)=>D(()=>{
+            if(link){ doc.setTextColor(...C.accent); doc.textWithLink(t,x,y,{url:link}); }
+            else { doc.setTextColor(...(o.color||C.ink)); doc.text(t,x,y); }
+          });
+          if(isLink){
+            let rest=text;
+            while(rest){
+              let n=rest.length; while(n>1 && x+doc.getTextWidth(rest.slice(0,n))>R) n--;
+              if(x+doc.getTextWidth(rest.slice(0,n))>R && x>L){ nl(); continue; }
+              draw(rest.slice(0,n),text); x+=doc.getTextWidth(rest.slice(0,n)); rest=rest.slice(n);
+              if(rest) nl();
+            }
+          } else {
+            text.split(/(\s+)/).forEach(w=>{
+              if(!w) return;
+              const ww=doc.getTextWidth(w);
+              if(x+ww>R && x>L && w.trim()) nl();
+              if(x===L && !w.trim()) return;
+              draw(w); x+=ww;
+            });
+          }
+        });
+      });
+    }
+    function h4(t){
+      ensure(40); y+=22;
+      D(()=>{ font(true); doc.setFontSize(8); doc.setTextColor(...C.muted); doc.setCharSpace(1.1); doc.text(pdfClean(t).toUpperCase(),CL,y); doc.setCharSpace(0);
+              doc.setDrawColor(...C.line); doc.setLineWidth(.8); doc.line(CL,y+6,CR,y+6); });
+      y+=16;
+    }
+    function dotItem(text){
+      ensure(16); const y0=y; rich(text,10.5,16);
+      D(()=>{ doc.setFillColor(...C.accent); doc.circle(CL+4,y0+10.5*1.45*0.78-3.4,2.1,"F"); });
+      y+=7;
+    }
+    function numItem(n,text){
+      ensure(16); const y0=y; rich(text,10.5,20);
+      D(()=>{ font(false); doc.setFontSize(10.5); doc.setTextColor(...C.ink); doc.text(n+".",CL+2,y0+10.5*1.45*0.78); });
+      y+=8;
+    }
+
+    // category pills (like the app's tags)
+    if(d.cats){
+      const cats=pdfClean(d.cats).split(",").map(c=>c.trim()).filter(Boolean);
+      if(cats.length){
+        let x=CL; ensure(24);
+        cats.forEach(c=>{
+          font(true); doc.setFontSize(7.5); const w=doc.getTextWidth(c.toUpperCase())+18;
+          D(()=>{ doc.setFillColor(...C.accent); doc.roundedRect(x,y,w,15,5,5,"F"); doc.setTextColor(255,255,255); doc.text(c.toUpperCase(),x+9,y+10.4); });
+          x+=w+6;
+        });
+        y+=22;
+      }
+    }
+    // title
+    rich("**"+d.title+"**",19,0); y+=5;
+    // meta: Serves · Source (source in green, underlined, clickable)
+    {
+      const hasSrc=!!(d.src||d.url);
+      const pre=pdfClean([d.serves?"Serves "+d.serves:"",hasSrc?"Source: ":""].filter(Boolean).join(" · ").replace(/ · Source: $/," · Source: "));
+      const label=pdfClean(d.src||d.url||"");
+      ensure(18); y+=9.5*1.2;
+      D(()=>{
+        font(false); doc.setFontSize(9.5); doc.setTextColor(...C.muted); doc.text(pre,CL,y);
+        if(label){
+          const x=CL+doc.getTextWidth(pre), w=doc.getTextWidth(label);
+          doc.setTextColor(...C.accent);
+          if(d.url) doc.textWithLink(label,x,y,{url:d.url}); else doc.text(label,x,y);
+          if(d.url){ doc.setDrawColor(...C.accent); doc.setLineWidth(.6); doc.setLineDashPattern([1,1.2],0); doc.line(x,y+1.8,x+w,y+1.8); doc.setLineDashPattern([],0); }
+        }
+      });
+      y+=6;
+    }
+    h4("Ingredients");
+    d.ing.forEach(g=>{ if(g.heading){ y+=6; rich("**"+g.heading+"**",10.5,0); } g.rows.forEach(r=>dotItem(r.text)); });
+    h4("Instructions");
+    d.steps.forEach((st,i)=>numItem(i+1,st));
+    if(d.note){
+      ensure(60); y+=8;
+      box={page,y0:y,y1:0}; y+=10;
+      rich(d.note,9.5,0,{color:C.muted});
+      y+=10; box.y1=y; if(dry) info.boxes.push(box); box=null;
+    }
+    if(dry){ info.lastY=y; info.pages=page; }
+  }
+  run(true);
+  // drop the dry-run's extra pages' state: jsPDF only drew in the real pass
+  run(false);
+
+  const name=(slug(d.title)||"recipe")+".pdf";
+  const file=new File([doc.output("blob")],name,{type:"application/pdf"});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:d.title}); return; }
+  }catch(e){ if(e&&e.name==="AbortError") return; }
+  doc.save(name);
+}
+function pdfMain(k){
+  const r=baseRecipe(k), rd=recipeData(k);
+  sharePdf({cats:recCatNamesOf(k), title:r.title, serves:r.serves, url:r.url, src:r.src, ing:rd.ing, steps:rd.steps, note:r.note});
+}
+function pdfOther(k){
+  const r=orAll()[k]; if(!r) return;
+  sharePdf({cats:orCatNames(r), title:r.title, serves:r.serves, url:r.url, src:r.src, ing:r.ing, steps:r.steps, note:r.note});
+}
 function ingHTML(groups){
   return groups.map(g=>{
     const head = g.heading ? `<div class="sub-h">${escHTML(g.heading)}</div>` : "";
@@ -1656,13 +1854,14 @@ function ingHTML(groups){
 function recipeCard(k,dayNo,date,scale){
   const r=baseRecipe(k), rd=recipeData(k);
   const link = r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.src} ↗</a>` : (r.src||"your own recipe");
-  const note = r.note ? `<div class="note-box">💡 ${r.note}</div>` : "";
+  const note = r.note ? `<div class="note-box">💡 ${noteLinkHTML(r.note)}</div>` : "";
   const scaleNote = (scale && scale!==1) ? `<div class="note-box">👥 ${scale}x tonight — grocery list already adjusted.</div>` : "";
   return `<article class="recipe">
     <span class="day-tag">Day ${dayNo} · ${fmt(date)}</span>
     <h3>${escHTML(r.title)}</h3>
     <div class="meta">Serves ${escHTML(r.serves)} · Source: ${link}</div>
     ${scaleNote}
+    <button class="btn-reset" style="margin:4px 0 8px" onclick="pdfMain('${k}')">📄 Share PDF</button>
     <div class="cols">
       <div><h4>Ingredients</h4>${ingHTML(rd.ing)}</div>
       <div><h4>Instructions</h4><ol class="steps">${rd.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>${note}</div>
@@ -1937,7 +2136,7 @@ function showRecipeDetail(k,scale){
   scale = scale||1;
   const r=baseRecipe(k);
   const link = r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.src} ↗</a>` : (r.src||"your own recipe");
-  const note = r.note ? `<div class="note-box">💡 ${r.note}</div>` : "";
+  const note = r.note ? `<div class="note-box">💡 ${noteLinkHTML(r.note)}</div>` : "";
   const scaleNote = (scale!==1) ? `<div class="note-box">👥 ${scale}x tonight — grocery list already adjusted.</div>` : "";
   const catNames = recCatNamesOf(k);
   recipeDetailScale = scale;
@@ -1949,6 +2148,7 @@ function showRecipeDetail(k,scale){
        <div class="meta">${catNames?escHTML(catNames)+" · ":""}Serves ${escHTML(r.serves)} · Source: ${link}</div>
        ${scaleNote}
        <button class="btn-edit" style="margin:8px 0" onclick="editRecipe('${k}')">✏️ Edit</button>
+       <button class="btn-reset" style="margin:8px 0 8px 8px" onclick="pdfMain('${k}')">📄 Share PDF</button>
        <div class="cols"><div><h4>Ingredients</h4>${ingHTML(rd.ing)}</div>
        <div><h4>Instructions</h4><ol class="steps">${rd.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>${note}</div></div>
      </article>`;
@@ -2112,6 +2312,7 @@ function orDetailHTML(k){
     <article class="recipe"><h3>${escHTML(r.title)}</h3>
     <div class="meta">${escHTML(orCatNames(r))}${r.serves?" · Serves "+escHTML(r.serves):""} · Source: ${link}</div>
     <button class="btn-edit" style="margin:8px 0" onclick="orEdit('${k}')">✏️ Edit</button>
+    <button class="btn-reset" style="margin:8px 0 8px 8px" onclick="pdfOther('${k}')">📄 Share PDF</button>
     <div class="cols"><div><h4>Ingredients</h4>${ingHTML(r.ing)}</div>
     <div><h4>Instructions</h4><ol class="steps">${r.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>${note}</div></div></article>`;
 }
