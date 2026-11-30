@@ -1703,74 +1703,133 @@ function pdfClean(t){
 async function sharePdf(d){
   if(!(window.jspdf&&window.jspdf.jsPDF)){ printRecipePdf(d); return; }
   const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"});
-  const W=612,H=792,M=54,R=W-M; let y=M;
-  const BLUE=[11,92,173], INK=[34,34,34], GRAY=[102,102,102];
-  const font=(b)=>doc.setFont("helvetica",b?"bold":"normal");
-  function ensure(lh){ if(y+lh>H-M){ doc.addPage(); y=M; } }
-  // rich text: **bold**, bare URLs become links; wraps at word boundaries, long URLs wrap by character
-  function rich(str,size,indent,opt){
-    opt=opt||{}; const lh=size*1.4, left=M+indent; let x=left;
-    doc.setFontSize(size);
-    str=pdfClean(str);
-    str.split("\n").forEach(line=>{
-      if(!line.trim()){ y+=lh*0.6; return; }
-      ensure(lh); y+=lh*0.8; x=left;     // baseline of first line
-      const toks=line.split(/(\*\*.+?\*\*|https?:\/\/[^\s]+)/).filter(Boolean);
-      const nl=()=>{ y+=lh; ensure(lh); x=left; };
-      toks.forEach(tok=>{
-        const isLink=/^https?:\/\//.test(tok), isBold=/^\*\*.+\*\*$/.test(tok)||opt.bold;
-        const text=/^\*\*.+\*\*$/.test(tok)?tok.slice(2,-2):tok;
-        font(isBold);
-        const draw=(txt,link)=>{
-          if(link){ doc.setTextColor(...BLUE); doc.textWithLink(txt,x,y,{url:link}); }
-          else { doc.setTextColor(...(opt.color||INK)); doc.text(txt,x,y); }
-        };
-        if(isLink){
-          let rest=text;
-          while(rest){
-            let n=rest.length; while(n>1 && x+doc.getTextWidth(rest.slice(0,n))>R) n--;
-            if(x+doc.getTextWidth(rest.slice(0,n))>R && x>left){ nl(); continue; }
-            draw(rest.slice(0,n),text); x+=doc.getTextWidth(rest.slice(0,n)); rest=rest.slice(n);
-            if(rest) nl();
-          }
-        } else {
-          text.split(/(\s+)/).forEach(w=>{
-            if(!w) return;
-            const ww=doc.getTextWidth(w);
-            if(x+ww>R && x>left && w.trim()){ nl(); }
-            if(x===left && !w.trim()) return;
-            draw(w); x+=ww;
+  // palette mirrors the app's CSS variables
+  const C={bg:[246,245,241],card:[255,255,255],ink:[35,32,27],muted:[111,106,96],line:[230,226,217],accent:[47,111,79],chip:[239,236,228]};
+  const W=612,H=792,O=28,PAD=26,CL=O+PAD,CR=W-O-PAD,TOP=O+PAD,BOT=H-O-PAD;
+  const font=b=>doc.setFont("helvetica",b?"bold":"normal");
+  const info={boxes:[],lastY:TOP,pages:1};
+
+  function run(dry){
+    let page=1,y=TOP,box=null;
+    const D=(fn)=>{ if(!dry) fn(); };
+    function base(){
+      doc.setFillColor(...C.bg); doc.rect(0,0,W,H,"F");
+      const bottom = page===info.pages ? Math.min(info.lastY+PAD,H-O) : H-O;
+      doc.setFillColor(...C.card); doc.setDrawColor(...C.line); doc.setLineWidth(.8);
+      doc.roundedRect(O,O,W-2*O,bottom-O,12,12,"FD");
+      info.boxes.filter(b=>b.page===page).forEach(b=>{ doc.setFillColor(...C.chip); doc.roundedRect(CL,b.y0,CR-CL,b.y1-b.y0,8,8,"F"); });
+    }
+    if(!dry) base();
+    function newPage(){
+      if(box){ box.y1=BOT+4; if(dry) info.boxes.push(box); box={page:page+1,y0:TOP-4,y1:0}; }
+      page++; y=TOP+(box?6:0);
+      if(!dry){ doc.addPage(); base(); }
+    }
+    function ensure(h){ if(y+h>BOT) newPage(); }
+    const inset=()=>box?12:0;
+
+    // rich text: **bold**, bare URLs become links; wraps by word, long URLs wrap by character
+    function rich(str,size,indent,o){
+      o=o||{}; const lh=size*1.45;
+      doc.setFontSize(size);
+      pdfClean(str).split("\n").forEach(line=>{
+        const L=CL+indent+inset(), R=CR-inset();
+        if(!line.trim()){ y+=lh*0.55; return; }
+        ensure(lh); y+=lh*0.78; let x=L;
+        const nl=()=>{ y+=lh; if(y>BOT+lh*0.2){ newPage(); y+=lh*0.78; } x=CL+indent+inset(); };
+        line.split(/(\*\*.+?\*\*|https?:\/\/[^\s]+)/).filter(Boolean).forEach(tok=>{
+          const isLink=/^https?:\/\//.test(tok), bold=/^\*\*.+\*\*$/.test(tok), isBold=bold||o.bold;
+          const text=bold?tok.slice(2,-2):tok;
+          font(isBold); doc.setFontSize(size);
+          const draw=(t,link)=>D(()=>{
+            if(link){ doc.setTextColor(...C.accent); doc.textWithLink(t,x,y,{url:link}); }
+            else { doc.setTextColor(...(o.color||C.ink)); doc.text(t,x,y); }
           });
+          if(isLink){
+            let rest=text;
+            while(rest){
+              let n=rest.length; while(n>1 && x+doc.getTextWidth(rest.slice(0,n))>R) n--;
+              if(x+doc.getTextWidth(rest.slice(0,n))>R && x>L){ nl(); continue; }
+              draw(rest.slice(0,n),text); x+=doc.getTextWidth(rest.slice(0,n)); rest=rest.slice(n);
+              if(rest) nl();
+            }
+          } else {
+            text.split(/(\s+)/).forEach(w=>{
+              if(!w) return;
+              const ww=doc.getTextWidth(w);
+              if(x+ww>R && x>L && w.trim()) nl();
+              if(x===L && !w.trim()) return;
+              draw(w); x+=ww;
+            });
+          }
+        });
+      });
+    }
+    function h4(t){
+      ensure(40); y+=22;
+      D(()=>{ font(true); doc.setFontSize(8); doc.setTextColor(...C.muted); doc.setCharSpace(1.1); doc.text(pdfClean(t).toUpperCase(),CL,y); doc.setCharSpace(0);
+              doc.setDrawColor(...C.line); doc.setLineWidth(.8); doc.line(CL,y+6,CR,y+6); });
+      y+=16;
+    }
+    function dotItem(text){
+      ensure(16); const y0=y; rich(text,10.5,16);
+      D(()=>{ doc.setFillColor(...C.accent); doc.circle(CL+4,y0+10.5*1.45*0.78-3.4,2.1,"F"); });
+      y+=7;
+    }
+    function numItem(n,text){
+      ensure(16); const y0=y; rich(text,10.5,20);
+      D(()=>{ font(false); doc.setFontSize(10.5); doc.setTextColor(...C.ink); doc.text(n+".",CL+2,y0+10.5*1.45*0.78); });
+      y+=8;
+    }
+
+    // category pills (like the app's tags)
+    if(d.cats){
+      const cats=pdfClean(d.cats).split(",").map(c=>c.trim()).filter(Boolean);
+      if(cats.length){
+        let x=CL; ensure(24);
+        cats.forEach(c=>{
+          font(true); doc.setFontSize(7.5); const w=doc.getTextWidth(c.toUpperCase())+18;
+          D(()=>{ doc.setFillColor(...C.accent); doc.roundedRect(x,y,w,15,5,5,"F"); doc.setTextColor(255,255,255); doc.text(c.toUpperCase(),x+9,y+10.4); });
+          x+=w+6;
+        });
+        y+=22;
+      }
+    }
+    // title
+    rich("**"+d.title+"**",19,0); y+=5;
+    // meta: Serves · Source (source in green, underlined, clickable)
+    {
+      const hasSrc=!!(d.src||d.url);
+      const pre=pdfClean([d.serves?"Serves "+d.serves:"",hasSrc?"Source: ":""].filter(Boolean).join(" · ").replace(/ · Source: $/," · Source: "));
+      const label=pdfClean(d.src||d.url||"");
+      ensure(18); y+=9.5*1.2;
+      D(()=>{
+        font(false); doc.setFontSize(9.5); doc.setTextColor(...C.muted); doc.text(pre,CL,y);
+        if(label){
+          const x=CL+doc.getTextWidth(pre), w=doc.getTextWidth(label);
+          doc.setTextColor(...C.accent);
+          if(d.url) doc.textWithLink(label,x,y,{url:d.url}); else doc.text(label,x,y);
+          if(d.url){ doc.setDrawColor(...C.accent); doc.setLineWidth(.6); doc.setLineDashPattern([1,1.2],0); doc.line(x,y+1.8,x+w,y+1.8); doc.setLineDashPattern([],0); }
         }
       });
-    });
-    y+=lh*0.2;
-  }
-  function heading(t){ ensure(30); y+=10; font(true); doc.setFontSize(11); doc.setTextColor(...GRAY); doc.text(pdfClean(t).toUpperCase(),M,y+10); y+=16; doc.setDrawColor(200); doc.line(M,y,R,y); y+=6; }
-  function bullet(label,text){
-    ensure(16); const yy=y; rich(text,10.5,16);
-    // label sits on the first line of the item
-    doc.setFontSize(10.5); font(false); doc.setTextColor(...INK); doc.text(label,M+(label==="•"?4:0),yy+10.5*1.4*0.8);
-    y+=3;
-  }
-  // title + meta
-  rich("**"+d.title+"**",20,0); y+=2;
-  {
-    const pre=pdfClean([d.serves?"Serves "+d.serves:"", (d.src||d.url)?"Source: ":""].join(d.serves&&(d.src||d.url)?" · ":""));
-    const label=pdfClean(d.src||d.url||"");
-    ensure(16); y+=9.5*1.4*0.8; doc.setFontSize(9.5); font(false); doc.setTextColor(...GRAY);
-    doc.text(pre,M,y);
-    if(label){
-      const x=M+doc.getTextWidth(pre);
-      if(d.url){ doc.setTextColor(...BLUE); doc.textWithLink(label,x,y,{url:d.url}); } else doc.text(label,x,y);
+      y+=6;
     }
-    y+=9.5*1.4*0.4;
+    h4("Ingredients");
+    d.ing.forEach(g=>{ if(g.heading){ y+=6; rich("**"+g.heading+"**",10.5,0); } g.rows.forEach(r=>dotItem(r.text)); });
+    h4("Instructions");
+    d.steps.forEach((st,i)=>numItem(i+1,st));
+    if(d.note){
+      ensure(60); y+=8;
+      box={page,y0:y,y1:0}; y+=10;
+      rich(d.note,9.5,0,{color:C.muted});
+      y+=10; box.y1=y; if(dry) info.boxes.push(box); box=null;
+    }
+    if(dry){ info.lastY=y; info.pages=page; }
   }
-  heading("Ingredients");
-  d.ing.forEach(g=>{ if(g.heading) rich("**"+g.heading+"**",10.5,0); g.rows.forEach(r=>bullet("•",r.text)); });
-  heading("Instructions");
-  d.steps.forEach((st,i)=>bullet((i+1)+".",st));
-  if(d.note){ heading("Notes"); rich(d.note,10.5,0); }
+  run(true);
+  // drop the dry-run's extra pages' state: jsPDF only drew in the real pass
+  run(false);
+
   const name=(slug(d.title)||"recipe")+".pdf";
   const file=new File([doc.output("blob")],name,{type:"application/pdf"});
   try{
@@ -1780,11 +1839,11 @@ async function sharePdf(d){
 }
 function pdfMain(k){
   const r=baseRecipe(k), rd=recipeData(k);
-  sharePdf({title:r.title, serves:r.serves, url:r.url, src:r.src, ing:rd.ing, steps:rd.steps, note:r.note});
+  sharePdf({cats:recCatNamesOf(k), title:r.title, serves:r.serves, url:r.url, src:r.src, ing:rd.ing, steps:rd.steps, note:r.note});
 }
 function pdfOther(k){
   const r=orAll()[k]; if(!r) return;
-  sharePdf({title:r.title, serves:r.serves, url:r.url, src:r.src, ing:r.ing, steps:r.steps, note:r.note});
+  sharePdf({cats:orCatNames(r), title:r.title, serves:r.serves, url:r.url, src:r.src, ing:r.ing, steps:r.steps, note:r.note});
 }
 function ingHTML(groups){
   return groups.map(g=>{
