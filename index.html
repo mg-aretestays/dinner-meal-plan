@@ -1647,6 +1647,59 @@ function deleteRecipe(k){
   renderAllRecipes(); renderOverview(); renderRecipes(); renderGrocery('A'); renderGrocery('B');
   toast("Recipe deleted");
 }
+/* ---------- Share a recipe as PDF (browser print → Save as PDF; links stay clickable) ---------- */
+function noteLinkHTML(t){
+  return escHTML(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>");
+}
+function recipePdfHTML(d){
+  const ing = d.ing.map(g=>(g.heading?`<h3>${escHTML(g.heading)}</h3>`:"")+`<ul>${g.rows.map(r=>`<li>${escHTML(r.text)}</li>`).join("")}</ul>`).join("");
+  const steps = `<ol>${d.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>`;
+  const src = d.url ? `<a href="${escHTML(d.url)}">${escHTML(d.src||d.url)}</a>` : escHTML(d.src||"");
+  const meta = [d.serves?"Serves "+escHTML(d.serves):"", src?"Source: "+src:""].filter(Boolean).join(" · ");
+  const notes = d.note ? `<h2>Notes</h2><div class="notes">${noteLinkHTML(d.note)}</div>` : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${escHTML(d.title)}</title><style>
+    @page{margin:18mm 16mm}
+    *{box-sizing:border-box}
+    body{font:11pt/1.5 Georgia,'Times New Roman',serif;color:#222;margin:0}
+    h1{font-size:22pt;margin:0 0 4px;line-height:1.2}
+    .meta{color:#666;font-size:10pt;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #ccc}
+    h2{font-size:13pt;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:#444}
+    h3{font-size:11pt;margin:10px 0 2px}
+    ul,ol{margin:0;padding-left:22px}
+    li{margin-bottom:4px;break-inside:avoid}
+    ol li{margin-bottom:8px}
+    a{color:#0b5cad;word-break:break-all}
+    .notes{background:#f4f4f4;border-radius:6px;padding:10px 12px;font-size:10.5pt}
+  </style></head><body>
+    <h1>${escHTML(d.title)}</h1><div class="meta">${meta}</div>
+    <h2>Ingredients</h2>${ing}
+    <h2>Instructions</h2>${steps}
+    ${notes}
+  </body></html>`;
+}
+function printRecipePdf(d){
+  const f=document.createElement("iframe");
+  f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  f.srcdoc=recipePdfHTML(d);
+  const oldTitle=document.title;
+  f.onload=()=>{
+    const w=f.contentWindow;
+    document.title=d.title;   // suggested PDF filename
+    const done=()=>{ document.title=oldTitle; setTimeout(()=>f.remove(),500); };
+    w.addEventListener("afterprint",done);
+    try{ w.focus(); w.print(); }catch(e){ done(); toast("Couldn't open the print dialog"); }
+  };
+  document.body.appendChild(f);
+  toast("Choose “Save as PDF” in the print window");
+}
+function pdfMain(k){
+  const r=baseRecipe(k), rd=recipeData(k);
+  printRecipePdf({title:r.title, serves:r.serves, url:r.url, src:r.src, ing:rd.ing, steps:rd.steps, note:r.note});
+}
+function pdfOther(k){
+  const r=orAll()[k]; if(!r) return;
+  printRecipePdf({title:r.title, serves:r.serves, url:r.url, src:r.src, ing:r.ing, steps:r.steps, note:r.note});
+}
 function ingHTML(groups){
   return groups.map(g=>{
     const head = g.heading ? `<div class="sub-h">${escHTML(g.heading)}</div>` : "";
@@ -1656,13 +1709,14 @@ function ingHTML(groups){
 function recipeCard(k,dayNo,date,scale){
   const r=baseRecipe(k), rd=recipeData(k);
   const link = r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.src} ↗</a>` : (r.src||"your own recipe");
-  const note = r.note ? `<div class="note-box">💡 ${r.note}</div>` : "";
+  const note = r.note ? `<div class="note-box">💡 ${noteLinkHTML(r.note)}</div>` : "";
   const scaleNote = (scale && scale!==1) ? `<div class="note-box">👥 ${scale}x tonight — grocery list already adjusted.</div>` : "";
   return `<article class="recipe">
     <span class="day-tag">Day ${dayNo} · ${fmt(date)}</span>
     <h3>${escHTML(r.title)}</h3>
     <div class="meta">Serves ${escHTML(r.serves)} · Source: ${link}</div>
     ${scaleNote}
+    <button class="btn-reset" style="margin:4px 0 8px" onclick="pdfMain('${k}')">📄 PDF</button>
     <div class="cols">
       <div><h4>Ingredients</h4>${ingHTML(rd.ing)}</div>
       <div><h4>Instructions</h4><ol class="steps">${rd.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>${note}</div>
@@ -1937,7 +1991,7 @@ function showRecipeDetail(k,scale){
   scale = scale||1;
   const r=baseRecipe(k);
   const link = r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.src} ↗</a>` : (r.src||"your own recipe");
-  const note = r.note ? `<div class="note-box">💡 ${r.note}</div>` : "";
+  const note = r.note ? `<div class="note-box">💡 ${noteLinkHTML(r.note)}</div>` : "";
   const scaleNote = (scale!==1) ? `<div class="note-box">👥 ${scale}x tonight — grocery list already adjusted.</div>` : "";
   const catNames = recCatNamesOf(k);
   recipeDetailScale = scale;
@@ -1949,6 +2003,7 @@ function showRecipeDetail(k,scale){
        <div class="meta">${catNames?escHTML(catNames)+" · ":""}Serves ${escHTML(r.serves)} · Source: ${link}</div>
        ${scaleNote}
        <button class="btn-edit" style="margin:8px 0" onclick="editRecipe('${k}')">✏️ Edit</button>
+       <button class="btn-reset" style="margin:8px 0 8px 8px" onclick="pdfMain('${k}')">📄 PDF</button>
        <div class="cols"><div><h4>Ingredients</h4>${ingHTML(rd.ing)}</div>
        <div><h4>Instructions</h4><ol class="steps">${rd.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>${note}</div></div>
      </article>`;
@@ -2112,6 +2167,7 @@ function orDetailHTML(k){
     <article class="recipe"><h3>${escHTML(r.title)}</h3>
     <div class="meta">${escHTML(orCatNames(r))}${r.serves?" · Serves "+escHTML(r.serves):""} · Source: ${link}</div>
     <button class="btn-edit" style="margin:8px 0" onclick="orEdit('${k}')">✏️ Edit</button>
+    <button class="btn-reset" style="margin:8px 0 8px 8px" onclick="pdfOther('${k}')">📄 PDF</button>
     <div class="cols"><div><h4>Ingredients</h4>${ingHTML(r.ing)}</div>
     <div><h4>Instructions</h4><ol class="steps">${r.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>${note}</div></div></article>`;
 }
