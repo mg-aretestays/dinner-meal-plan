@@ -376,7 +376,7 @@
 
   <section class="panel" id="otherRecipes">
     <h2 class="section-title">Other Recipes</h2>
-    <p class="lead">Appetizers, sourdough, dessert, snacks — anything that isn't a dinner main. These stay out of the two-week rotation and the grocery lists.</p>
+    <p class="lead">Appetizers, sourdough, dessert, snacks, syrups — anything that isn't a dinner main. These stay out of the two-week rotation and the grocery lists.</p>
     <div id="orSub" class="or-sub"></div>
     <div id="orBody"></div>
   </section>
@@ -1974,7 +1974,7 @@ function openRecipe(k,slot,i){
 // Non-dinner recipes (appetizers, sourdough, dessert, snacks, plus user-made tabs). Kept in their
 // own stores so they never enter allRecipeKeys(), the meal rotation, or the grocery lists.
 // Ingredients are plain text lines; "Heading:" lines start a new group.
-const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"}];
+const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"}];
 const OR_BUILTIN = {
   "sourdough-simple-bread":{cats:["sourdough"], title:"Homemade Sourdough Bread, Step by Step", serves:"1 loaf", src:"alexandracooks.com", url:"https://alexandracooks.com/2017/10/24/artisan-sourdough-made-simple-sourdough-bread-demystified-a-beginners-guide-to-sourdough-baking/",
     ing:[{heading:"", rows:[
@@ -2034,7 +2034,23 @@ const OR_BUILTIN = {
       "Let the wreath rise 1–2 hours in a warm spot until puffy. Preheat the oven to 425°F while it rises.",
       "Brush the wreath with the olive oil and Italian seasoning, then bake 25–30 minutes, until golden and cooked through.",
       "Melt the butter, stir in the garlic, and brush it over the hot wreath. Pull out the center bowl, replace it with a small bowl of warm marinara, and serve pull-apart style."],
-    note:"To bake later, shape the wreath, let it rise 30–60 minutes, then refrigerate covered up to 24 hours. Take it out while the oven preheats and bake as directed. Leftovers keep covered in the fridge up to 4 days; reheat on a parchment-lined sheet until the cheese is melted. About 457 calories per slice."}
+    note:"To bake later, shape the wreath, let it rise 30–60 minutes, then refrigerate covered up to 24 hours. Take it out while the oven preheats and bake as directed. Leftovers keep covered in the fridge up to 4 days; reheat on a parchment-lined sheet until the cheese is melted. About 457 calories per slice."},
+  "syrups-honey-cinnamon-vanilla":{cats:["syrups"], title:"Homemade Honey Cinnamon Vanilla Syrup", serves:"8 oz", src:"katerinafaith.com", url:"https://katerinafaith.com/homemade-honey-cinnamon-vanilla-syrup/",
+    ing:[{heading:"", rows:[
+      {text:"1/2 cup honey"},
+      {text:"1/2 cup granulated cane sugar"},
+      {text:"3/4 cup water"},
+      {text:"3 cinnamon sticks, broken in half"},
+      {text:"1/4 tsp salt"},
+      {text:"1/2 Tbsp vanilla extract"},
+      {text:"1/4 tsp ground cinnamon"}]}],
+    steps:[
+      "In a small saucepan, add the honey, sugar, water, salt, and cinnamon sticks. Set the vanilla extract and ground cinnamon aside.",
+      "Place the saucepan over medium heat and stir until the sugar fully dissolves.",
+      "Let the syrup lightly simmer for 10 minutes. Avoid a rolling boil; you just want the flavors to infuse.",
+      "Strain the syrup into a jar or bottle. Stir in the vanilla extract and the ground cinnamon.",
+      "Let cool completely (about 1 hour) before refrigerating."],
+    note:"Add the vanilla and ground cinnamon off the heat to keep the flavor bright. A rolling boil cooks off too much water and makes the syrup too thick to pour; if that happens, return it to the pan with 1/3 cup water, bring to a light simmer, remove from the heat, and cool. For stronger cinnamon, steep the sticks off the heat for 10 minutes after simmering, then strain. Store in an airtight jar in the fridge up to 3 weeks and shake before using. Good in lattes, cold brew, chai, oatmeal, yogurt, pancakes, and French toast."}
 };
 let otherRecipes = load('mp_otherRecipes_v1', {});   // { [key]: recipe } — user-created, or edited copies of built-ins
 // Retired built-in (replaced by sourdough-simple-bread): drop any saved/synced edited copy of it.
