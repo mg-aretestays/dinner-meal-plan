@@ -2387,6 +2387,7 @@ function orTextToIng(txt){
 function renderOther(){
   const sub=document.getElementById("orSub"), body=document.getElementById("orBody");
   if(!sub||!body) return;
+  if(orBulkDraft){ sub.innerHTML=""; body.innerHTML=orBulkHTML(); return; }
   if(orCat!=="all" && !orAllCats().some(c=>c.id===orCat)) orCat="all";
   const tabs=[{id:"all",name:"All Recipes"}].concat(orAllCats());
   sub.innerHTML = tabs.map(c=>`<button class="${c.id===orCat?'active':''}" onclick="orSetCat('${c.id}')">${escHTML(c.name)}</button>`).join("")
@@ -2396,12 +2397,56 @@ function renderOther(){
   if(orView && orView.k){ body.innerHTML=orDetailHTML(orView.k); return; }
   const all=orAll(), keys=orKeys(orCat);
   body.innerHTML = `<button class="btn-edit" style="margin-bottom:14px" onclick="orNew()">➕ Add a recipe</button>`
+    + `<button class="btn-reset" style="margin:0 0 14px 8px" onclick="orBulkOpen()">📋 Bulk edit tags</button>`
     + (keys.length ? `<div class="recipe-index">`+keys.map(k=>{
         const r=all[k];
         return `<button class="ri-card" onclick="orOpen('${k}')"><span class="ri-title">${escHTML(r.title)}</span><span class="ri-meta">${escHTML(orCatNames(r))}${r.serves?" · Serves "+escHTML(r.serves):""}</span></button>`;
       }).join("")+`</div>` : `<p class="lead">Nothing here yet — tap <strong>Add a recipe</strong>.</p>`);
 }
 function orSetCat(id){ orCat=id; orView=null; renderOther(); }
+let orBulkDraft = null;   // {[key]: [catId,...]} while the bulk tag editor is open; null otherwise
+function orBulkOpen(){
+  const all=orAll();
+  orBulkDraft = {};
+  Object.keys(all).forEach(k=>{ orBulkDraft[k] = orCatsOf(all[k]).slice(); });
+  orView=null; renderOther();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function orBulkHTML(){
+  const all=orAll(), cats=orAllCats();
+  return `<button class="btn-reset" style="margin-bottom:12px" onclick="orBulkCancel()">← Cancel</button>
+    <p class="lead">Check or uncheck tags for every recipe, then save them all at once.</p>
+    <div class="bulk-tag-list">` + orKeys("all").map(k=>`<div class="bulk-tag-row">
+        <div class="bulk-tag-title">${escHTML(all[k].title)}</div>
+        <div class="or-tags">${cats.map(c=>`<label><input type="checkbox" ${orBulkDraft[k].includes(c.id)?"checked":""} onchange="orBulkToggle('${k}','${c.id}',this.checked)"> ${escHTML(c.name)}</label>`).join("")}</div>
+      </div>`).join("") + `</div>
+    <div class="recipe-edit-actions">
+      <button class="btn-edit" onclick="orBulkSave()">💾 Save all</button>
+      <button class="btn-reset" onclick="orBulkCancel()">Cancel</button>
+    </div>`;
+}
+function orBulkToggle(k,catId,checked){
+  const arr=orBulkDraft[k], i=arr.indexOf(catId);
+  if(checked && i<0) arr.push(catId);
+  if(!checked && i>=0) arr.splice(i,1);
+}
+function orBulkCancel(){ orBulkDraft=null; renderOther(); }
+function orBulkSave(){
+  const all=orAll();
+  const empty=Object.keys(orBulkDraft).find(k=>!orBulkDraft[k].length);
+  if(empty){ toast("Pick at least one tab for: "+all[empty].title); return; }
+  let changed=0;
+  Object.keys(orBulkDraft).forEach(k=>{
+    const cur=orCatsOf(all[k]), next=orBulkDraft[k];
+    if(cur.length===next.length && cur.every(c=>next.includes(c))) return;   // untouched: don't copy built-ins into storage
+    otherRecipes[k] = Object.assign({}, all[k], {cats:next});
+    delete otherRecipes[k].cat;
+    changed++;
+  });
+  if(changed) saveOther();
+  orBulkDraft=null; renderOther();
+  toast(changed ? "Tags saved" : "No changes");
+}
 function orOpen(k){ orView={k}; renderOther(); window.scrollTo({top:0,behavior:"smooth"}); }
 function orBack(){ orView=null; renderOther(); }
 function orNoteHTML(t){
