@@ -2338,6 +2338,24 @@ const OR_BUILTIN = {
       "Lift them out with a mesh strainer and rest on the parchment until cool enough to handle. Dip one side into your toppings and set back on the parchment.",
       "Bake at 425°F for 25–28 minutes, until golden brown."],
     note:"Overnight recipe: feed the starter the evening before, mix, then let the dough rest 8–12 hours. If bagels stick, flour the bottoms or the parchment.\n\nCinnamon raisin: add 2 tsp ground cinnamon to the dry ingredients, then knead in 3/4 cup raisins after kneading.\n\nWarm or humid kitchen: cut the water by 50 g in the first mix, add the rest slowly until the hydration is right, and expect to bake a few minutes longer.\n\nWithout a scale: spoon flour into the measuring cup until heaped, then level with a knife.\n\nStorage: covered at room temperature up to 1 week; the fridge isn't recommended. Freeze cooled bagels wrapped individually up to 3 months. Unbaked: freeze shaped, risen bagels on a sheet 1–2 hours, then bag them with parchment between layers. Thaw overnight in the fridge, then boil and bake straight from the fridge. Reheat thawed bagels by splitting and toasting. About 262 calories per bagel."},
+  "sourdough-garlic-bread":{cats:["appetizers","sourdough"], title:"Sourdough Garlic Bread with Parmesan", serves:"8", src:"littlebroken.com", url:"https://www.littlebroken.com/sourdough-garlic-bread/",
+    ing:[{heading:"", rows:[
+      {text:"1 (16 oz) loaf white sourdough bread"},
+      {text:"1/2 cup (1 stick) unsalted butter, softened"},
+      {text:"2 cloves fresh garlic, grated or pressed"},
+      {text:"1/4 tsp garlic powder"},
+      {text:"1/4 tsp Italian seasoning"},
+      {text:"1/4 tsp kosher salt"},
+      {text:"2 Tbsp fresh minced parsley"},
+      {text:"1/4 cup freshly grated Parmesan cheese"},
+      {text:"Fresh black pepper, to taste"}]}],
+    steps:[
+      "Preheat the oven to 400°F.",
+      "Cut the loaf in half lengthwise. In a small bowl, mix the butter, fresh garlic, garlic powder, Italian seasoning, salt, parsley, and Parmesan, then add black pepper to taste. Spread the butter over both cut halves.",
+      "Loosely wrap each half in aluminum foil and set them cut side up on a baking sheet. Bake 10 minutes.",
+      "Unwrap and bake another 5–8 minutes, until toasty and golden at the edges. The middle should be slightly dried out but soft, not wet. For an extra-crispy top, broil 30–45 seconds and watch closely, since it burns fast.",
+      "Let cool slightly, then slice into 1-inch-thick slices with a bread knife. Serve right away."],
+    note:"Oval loaves work best. Store-bought or homemade sourdough both work. Use fresh garlic and garlic powder together, and skip jarred or pre-chopped garlic. Grate the Parmesan fresh; Parmigiano-Reggiano or Pecorino Romano also work. Dried oregano can replace the Italian seasoning. With salted butter, leave out the added salt. Extra garlic butter keeps in the fridge 1–2 weeks, per the author in a reader comment; the page gives no storage advice for the baked bread. About 296 calories per 2 slices."},
   "syrups-honey-cinnamon-vanilla":{cats:["syrups"], title:"Homemade Honey Cinnamon Vanilla Syrup", serves:"8 oz", src:"katerinafaith.com", url:"https://katerinafaith.com/homemade-honey-cinnamon-vanilla-syrup/",
     ing:[{heading:"", rows:[
       {text:"1/2 cup honey"},
@@ -2387,6 +2405,7 @@ function orTextToIng(txt){
 function renderOther(){
   const sub=document.getElementById("orSub"), body=document.getElementById("orBody");
   if(!sub||!body) return;
+  if(orBulkDraft){ sub.innerHTML=""; body.innerHTML=orBulkHTML(); return; }
   if(orCat!=="all" && !orAllCats().some(c=>c.id===orCat)) orCat="all";
   const tabs=[{id:"all",name:"All Recipes"}].concat(orAllCats());
   sub.innerHTML = tabs.map(c=>`<button class="${c.id===orCat?'active':''}" onclick="orSetCat('${c.id}')">${escHTML(c.name)}</button>`).join("")
@@ -2396,12 +2415,56 @@ function renderOther(){
   if(orView && orView.k){ body.innerHTML=orDetailHTML(orView.k); return; }
   const all=orAll(), keys=orKeys(orCat);
   body.innerHTML = `<button class="btn-edit" style="margin-bottom:14px" onclick="orNew()">➕ Add a recipe</button>`
+    + `<button class="btn-reset" style="margin:0 0 14px 8px" onclick="orBulkOpen()">📋 Bulk edit tags</button>`
     + (keys.length ? `<div class="recipe-index">`+keys.map(k=>{
         const r=all[k];
         return `<button class="ri-card" onclick="orOpen('${k}')"><span class="ri-title">${escHTML(r.title)}</span><span class="ri-meta">${escHTML(orCatNames(r))}${r.serves?" · Serves "+escHTML(r.serves):""}</span></button>`;
       }).join("")+`</div>` : `<p class="lead">Nothing here yet — tap <strong>Add a recipe</strong>.</p>`);
 }
 function orSetCat(id){ orCat=id; orView=null; renderOther(); }
+let orBulkDraft = null;   // {[key]: [catId,...]} while the bulk tag editor is open; null otherwise
+function orBulkOpen(){
+  const all=orAll();
+  orBulkDraft = {};
+  Object.keys(all).forEach(k=>{ orBulkDraft[k] = orCatsOf(all[k]).slice(); });
+  orView=null; renderOther();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function orBulkHTML(){
+  const all=orAll(), cats=orAllCats();
+  return `<button class="btn-reset" style="margin-bottom:12px" onclick="orBulkCancel()">← Cancel</button>
+    <p class="lead">Check or uncheck tags for every recipe, then save them all at once.</p>
+    <div class="bulk-tag-list">` + orKeys("all").map(k=>`<div class="bulk-tag-row">
+        <div class="bulk-tag-title">${escHTML(all[k].title)}</div>
+        <div class="or-tags">${cats.map(c=>`<label><input type="checkbox" ${orBulkDraft[k].includes(c.id)?"checked":""} onchange="orBulkToggle('${k}','${c.id}',this.checked)"> ${escHTML(c.name)}</label>`).join("")}</div>
+      </div>`).join("") + `</div>
+    <div class="recipe-edit-actions">
+      <button class="btn-edit" onclick="orBulkSave()">💾 Save all</button>
+      <button class="btn-reset" onclick="orBulkCancel()">Cancel</button>
+    </div>`;
+}
+function orBulkToggle(k,catId,checked){
+  const arr=orBulkDraft[k], i=arr.indexOf(catId);
+  if(checked && i<0) arr.push(catId);
+  if(!checked && i>=0) arr.splice(i,1);
+}
+function orBulkCancel(){ orBulkDraft=null; renderOther(); }
+function orBulkSave(){
+  const all=orAll();
+  const empty=Object.keys(orBulkDraft).find(k=>!orBulkDraft[k].length);
+  if(empty){ toast("Pick at least one tab for: "+all[empty].title); return; }
+  let changed=0;
+  Object.keys(orBulkDraft).forEach(k=>{
+    const cur=orCatsOf(all[k]), next=orBulkDraft[k];
+    if(cur.length===next.length && cur.every(c=>next.includes(c))) return;   // untouched: don't copy built-ins into storage
+    otherRecipes[k] = Object.assign({}, all[k], {cats:next});
+    delete otherRecipes[k].cat;
+    changed++;
+  });
+  if(changed) saveOther();
+  orBulkDraft=null; renderOther();
+  toast(changed ? "Tags saved" : "No changes");
+}
 function orOpen(k){ orView={k}; renderOther(); window.scrollTo({top:0,behavior:"smooth"}); }
 function orBack(){ orView=null; renderOther(); }
 function orNoteHTML(t){
