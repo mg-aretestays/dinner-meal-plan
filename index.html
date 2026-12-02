@@ -2174,7 +2174,7 @@ function openRecipe(k,slot,i){
 // Non-dinner recipes (appetizers, sourdough, dessert, snacks, plus user-made tabs). Kept in their
 // own stores so they never enter allRecipeKeys(), the meal rotation, or the grocery lists.
 // Ingredients are plain text lines; "Heading:" lines start a new group.
-const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"}];
+const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"}];
 const OR_BUILTIN = {
   "sourdough-simple-bread":{cats:["sourdough"], title:"Homemade Sourdough Bread, Step by Step", serves:"1 loaf", src:"alexandracooks.com", url:"https://alexandracooks.com/2017/10/24/artisan-sourdough-made-simple-sourdough-bread-demystified-a-beginners-guide-to-sourdough-baking/",
     ing:[{heading:"", rows:[
@@ -2373,6 +2373,25 @@ const OR_BUILTIN = {
       "Take the pan out, turn the fries over, and bake another 25–30 minutes, until brown and crispy on the outside.",
       "Sprinkle with more salt if you like and serve right away."],
     note:"Steak fries are cut thicker than regular fries, with the skin left on. The source gives no serving count (the recipe card says 1, which can't be right for 6–7 potatoes), so none is listed here. It also doesn't say when to add the parsley; it's in the toss with everything else. The author serves these with burgers, or as the chips alongside fried cod. About 50 minutes total."},
+  "tallow-how-to-make-beef-tallow":{cats:["tallow"], title:"How to Make Beef Tallow (Rendering Beef Fat)", serves:"", src:"homemakerspurpose.com", url:"https://homemakerspurpose.com/how-to-make-beef-tallow/",
+    ing:[{heading:"", rows:[
+      {text:"Raw beef fat, cut or ground into small pieces (enough to fill your Dutch oven)"}]},
+      {heading:"Tools", rows:[
+      {text:"Dutch oven"},
+      {text:"Knife and cutting board"},
+      {text:"Strainer, plus cheesecloth or a filter"},
+      {text:"Large glass measuring bowl (8-cup)"},
+      {text:"Funnel"},
+      {text:"Glass storage jars (quart-size mason jars)"}]}],
+    steps:[
+      "Cut or grind the fat into small pieces. Your butcher can grind it for you, or use a food processor or chop by hand.",
+      "Set a Dutch oven over low heat. Don't add water. Fill the pot with the raw beef fat.",
+      "Render (melt) the fat slowly, stirring now and then so it doesn't burn.",
+      "Keep going until the bubbling stops and the cracklings are golden brown.",
+      "Turn off the heat. Strain the hot liquid tallow through cheesecloth or a filter into a large glass measuring bowl.",
+      "Pour the strained tallow into clean glass jars, seal them, and let them cool. The tallow turns solid as it cools.",
+      "Store in a cool, dark place, in the fridge, or in the freezer."],
+    note:"TYPES OF BEEF FAT. Suet: the hard white fat around the kidneys. It's the most prized for tallow, with a higher melting point and the mildest beef flavor, so it's best for cooking and baking. Fat cap: the fat on the outside of cuts like brisket and ribeye. It's thicker and softer than suet, with more impurities, but it renders fine for cooking. Belly fat: easy to render, but the beef flavor is strong, so save it for soap, leather care, or sugar scrubs. Marbled fat: the fat running through the meat. It's not worth rendering. For cooking, stick with suet and fat cap. The page also shows leaf fat in a photo caption but doesn't discuss it. TIPS. Never add water; it can trap impurities and make the tallow spoil or mold. Smaller pieces render faster and give a better yield. Low heat keeps it from burning and tasting burnt. STORAGE. Use airtight glass jars, not plastic, which can melt or leach into hot tallow. Kept airtight in a cool, dark place, it lasts up to about a year. Smoke point is around 400°F. The page gives no fat weight, yield, serving count, or times, so none are listed here."},
   "syrups-honey-cinnamon-vanilla":{cats:["syrups"], title:"Homemade Honey Cinnamon Vanilla Syrup", serves:"8 oz", src:"katerinafaith.com", url:"https://katerinafaith.com/homemade-honey-cinnamon-vanilla-syrup/",
     ing:[{heading:"", rows:[
       {text:"1/2 cup honey"},
