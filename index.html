@@ -2174,7 +2174,7 @@ function openRecipe(k,slot,i){
 // Non-dinner recipes (appetizers, sourdough, dessert, snacks, plus user-made tabs). Kept in their
 // own stores so they never enter allRecipeKeys(), the meal rotation, or the grocery lists.
 // Ingredients are plain text lines; "Heading:" lines start a new group.
-const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"}];
+const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"}];
 const OR_BUILTIN = {
   "sourdough-simple-bread":{cats:["sourdough"], title:"Homemade Sourdough Bread, Step by Step", serves:"1 loaf", src:"alexandracooks.com", url:"https://alexandracooks.com/2017/10/24/artisan-sourdough-made-simple-sourdough-bread-demystified-a-beginners-guide-to-sourdough-baking/",
     ing:[{heading:"", rows:[
@@ -2409,6 +2409,30 @@ const OR_BUILTIN = {
       "Move to the paper-towel-lined wire rack again.",
       "Season with salt and serve right away."],
     note:"Adapted from the source: fries are cut 1/8 inch (the page says 1/4 inch) and the first fry is 2–3 minutes (the page says 3–5). The second fry is also 2–3 minutes (the page says 4–5), since thinner fries cook faster. Watch them closely at 400°F. Use russets, and don't overcrowd the pan. A deep-fry thermometer helps. Peanut or vegetable oil works best. Salt them right out of the oil. Single-fry option from the page: 375°F for 8–10 minutes, less crispy. Oven option: toss in oil and salt, bake at 425°F in a single layer about 15 minutes, flipping halfway. About 30 minutes total; 461 calories per serving."},
+  "steak-how-to-cook-steak-on-the-stove":{cats:["steak"], title:"How to Cook Steak on the Stove", serves:"", src:"foodnetwork.com", url:"https://www.foodnetwork.com/how-to/packages/help-around-the-kitchen/photos/how-to-make-the-best-steak",
+    ing:[{heading:"", rows:[
+      {text:"Boneless steak, 1–1 1/2 inches thick (ribeye, New York strip, or filet mignon)"},
+      {text:"Olive oil"},
+      {text:"Kosher salt"},
+      {text:"Freshly ground black pepper"},
+      {text:"Butter (a dollop, added in the last minute)"},
+      {text:"Fresh rosemary and crushed garlic cloves, or other aromatics and herbs"}]},
+      {heading:"Tools", rows:[
+      {text:"Heavy-bottomed skillet (cast iron or stainless steel)"},
+      {text:"Tongs"},
+      {text:"Instant-read thermometer"},
+      {text:"Paper towels"},
+      {text:"Cutting board"},
+      {text:"Aluminum foil"}]}],
+    steps:[
+      "Take the steak out of the refrigerator 30 minutes before cooking so it cooks evenly.",
+      "Pat it dry with a paper towel. A dry surface browns better.",
+      "Brush with a little olive oil and season generously with kosher salt and freshly ground black pepper on all sides.",
+      "Heat a large heavy-bottomed skillet over high heat. Cast iron holds heat evenly. Stainless steel also works, and it's the better pick if you want a pan sauce.",
+      "If the steak has a fat cap, sear that side first with no added oil. Lay the steak flat and sear 4–5 minutes, until deep brown on one side. Don't poke or turn it. Flip it when it moves freely.",
+      "Cook the second side 2–3 minutes, until it starts to brown. In the last minute, add a dollop of butter with fresh rosemary and crushed garlic cloves and baste. Keep basting until an instant-read thermometer inserted sideways into the thickest part reaches your target (see the chart below; the article says 120°F for medium-rare).",
+      "Rest the steak on a cutting board, loosely covered with foil, for 10 minutes. Slice against the grain and serve with the pan drippings, basting butter, or a pan sauce."],
+    note:"Adapted from the source, which is a technique guide. It gives no ingredient amounts, servings, or prep time, so none are listed here.\n\nCHOOSING A CUT. Pick a boneless cut 1–1 1/2 inches thick with good marbling: ribeye or New York strip, with filet mignon also working. Bone-in cuts take longer to cook.\n\nDONENESS (temperature, total cooking time). Rare: 125°F, about 6 minutes. Medium-rare: 130–135°F, about 7–8 minutes. Medium: 135–140°F, about 9–10 minutes. Medium-well: 140–150°F, about 10 minutes. Well-done: 155°F, about 12 minutes. The steak rises 5–10°F while it rests.\n\nHeads up: the article's step 6 says 120°F for medium-rare, but its own chart says 130–135°F, and the page doesn't explain the gap. Go by your thermometer and how you like it.\n\nFood safety: for the elderly, children under 7, or anyone immunocompromised, the article says to follow USDA guidance instead: at least 145°F plus a 3-minute rest.\n\nFood Network Kitchen, updated February 27, 2026. Saved from an Apple News link titled \"How to Make Steak Just Like a Steakhouse\"; the Food Network page it opens is titled \"How To Cook Steak on the Stove\"."},
   "syrups-honey-cinnamon-vanilla":{cats:["syrups"], title:"Homemade Honey Cinnamon Vanilla Syrup", serves:"8 oz", src:"katerinafaith.com", url:"https://katerinafaith.com/homemade-honey-cinnamon-vanilla-syrup/",
     ing:[{heading:"", rows:[
       {text:"1/2 cup honey"},
