@@ -1,7 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Bash(curl -sL -m 20 -A \"Mozilla/5.0\" -o *)"
+      "Bash(./scripts/fetch-recipe.sh *)"
     ]
   }
 }
