@@ -2207,7 +2207,7 @@ function openRecipe(k,slot,i){
 // Non-dinner recipes (appetizers, sourdough, dessert, snacks, plus user-made tabs). Kept in their
 // own stores so they never enter allRecipeKeys(), the meal rotation, or the grocery lists.
 // Ingredients are plain text lines; "Heading:" lines start a new group.
-const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"},{id:"dinner",name:"Dinner"}];
+const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"},{id:"dinner",name:"Dinner"},{id:"sauces",name:"Sauces"}];
 const OR_BUILTIN = {
   "sourdough-simple-bread":{cats:["sourdough"], title:"Homemade Sourdough Bread, Step by Step", serves:"1 loaf", src:"alexandracooks.com", url:"https://alexandracooks.com/2017/10/24/artisan-sourdough-made-simple-sourdough-bread-demystified-a-beginners-guide-to-sourdough-baking/",
     ing:[{heading:"", rows:[
@@ -2604,6 +2604,21 @@ const OR_BUILTIN = {
       "Add the fried chicken and the remaining green onion. Toss until the chicken is evenly coated.",
       "Take the pan off the heat and serve right away, hot, over steamed rice."],
     note:"Prep 10 minutes, cook 20 minutes, 30 minutes total. If the sauce gets too dry, stir in 1 to 2 tablespoons of water or chicken stock.\n\nThe source calls the thickener both cornstarch and corn flour. This entry treats them as the same thing and uses cornstarch throughout."},
+  "sauces-toum-lebanese-garlic-sauce":{cats:["sauces","appetizers"], title:"Toum (Lebanese Garlic Sauce)", serves:"36", src:"unicornsinthekitchen.com", url:"https://www.unicornsinthekitchen.com/best-lebanese-garlic-sauce-toum/",
+    ing:[{heading:"", rows:[
+      {text:"1 cup garlic cloves (about 3 heads of garlic)"},
+      {text:"1/3 cup cold water"},
+      {text:"1/4 cup lemon juice (about 1 lemon)"},
+      {text:"1 1/2 teaspoons kosher salt"},
+      {text:"3 cups vegetable oil"}]}],
+    steps:[
+      "Peel the garlic cloves and cut them in half lengthwise to remove the green sprout (germ).",
+      "Add the garlic cloves and the cold water to the bowl of a food processor. Blend to mince the garlic. Stop the food processor and scrape down the sides of the bowl with a spatula.",
+      "Add half of the lemon juice (1/8 cup) and the salt to the garlic. Blend again.",
+      "With the food processor running, very slowly drizzle in 1 cup of the oil. This should take about 3 minutes. Stop and scrape down the bowl again.",
+      "Add the rest of the lemon juice and keep the food processor running. Drizzle in the remaining 2 cups of oil as slowly as possible, about 6 minutes. Stop and scrape down the sides a couple of times to make sure everything is combined.",
+      "The garlic sauce will be fluffy and thick. Taste and add more salt if needed."],
+    note:"Prep time 20 minutes, no cooking. The source lists 36 servings.\n\nUse young garlic and remove the green germ from the middle of each clove, since the germ can make the toum bitter.\n\nAny neutral oil works: vegetable, canola, avocado or sunflower. The source doesn't recommend olive oil or grapeseed oil because of their flavor and color.\n\nStore in an airtight container in the fridge for up to 2 months. Do not freeze.\n\nIf the sauce breaks, it's usually because the oil went in too fast or the lemon juice was added at the end. To fix it, blend in 2 tablespoons of cooked, mashed potato until smooth.\n\nIf the garlic flavor is too strong, refrigerate the toum for a day or two before serving, or soak the peeled cloves in cold water for 20 minutes before mincing (dry them thoroughly first)."},
 };
 let otherRecipes = load('mp_otherRecipes_v1', {});   // { [key]: recipe } — user-created, or edited copies of built-ins
 // Retired built-in (replaced by sourdough-simple-bread): drop any saved/synced edited copy of it.
