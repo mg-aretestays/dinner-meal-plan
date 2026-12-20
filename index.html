@@ -923,7 +923,34 @@ const R = {
       "Add the ground chicken, breaking it up and tossing it in the pan. Season with a little salt and pepper and cook 3–4 minutes until golden brown with no pink left.",
       "While the chicken cooks, stir the soy sauce, sweet red chili sauce, lime juice, and honey together in a small bowl.",
       "Pour the sauce over the chicken and toss. Turn the heat to low and cook 2 more minutes. Take the pan off the heat, let it cool a few minutes, then stir in the carrots, scallions, and cilantro.",
-      "Spoon a large spoonful of the chicken mixture into each lettuce leaf, top with some of the pan sauce and sesame seeds, and repeat for the rest."]}
+      "Spoon a large spoonful of the chicken mixture into each lettuce leaf, top with some of the pan sauce and sesame seeds, and repeat for the rest."]},
+  mongolianchicken:{title:"Mongolian Chicken", serves:"4", src:"currytrail.in", url:"https://www.currytrail.in/mongolian-chicken-recipe/", cats:["chicken"],
+    ing:[
+      {heading:"", rows:[
+        {text:"1 pound boneless chicken (breasts will do but thighs are highly recommended for juicy chicken)", item:"Chicken breast", qty:1},
+        {text:"1/4 cup cornstarch, plus 2 teaspoons extra for the sauce", item:"Cornstarch", qty:0.1},
+        {text:"Salt and pepper to taste", item:null, qty:0},
+        {text:"3 tablespoons vegetable oil, plus extra if needed (to fry the chicken strips)", item:"Vegetable/peanut oil", qty:0.1},
+        {text:"1 teaspoon minced ginger", item:"Fresh ginger", qty:0.15},
+        {text:"1 teaspoon minced garlic", item:"Garlic", qty:0.1},
+        {text:"1/2 cup green onion (white and green parts)", item:"Green onions", qty:0.5},
+        {text:"1/2 cup dark brown sugar", item:"Dark brown sugar", qty:0.25},
+        {text:"1/2 cup low sodium soy sauce (gluten-free if needed)", item:"Light soy sauce", qty:0.2},
+        {text:"1 1/2 teaspoons toasted sesame oil", item:"Toasted sesame oil", qty:0.08},
+        {text:"1/3 cup water", item:null, qty:0}
+      ]}
+    ],
+    steps:[
+      "Make the slurry first: mix 2 teaspoons of cornstarch into 1/3 cup water and set it aside.",
+      "Cut the chicken into thin strips. Put the strips in a zip-lock bag with the 1/4 cup cornstarch and a pinch of salt and pepper. Close the bag and shake until the chicken is evenly coated.",
+      "Heat the oil in a wok or large skillet over medium heat. Add the coated chicken a few strips at a time, without crowding the pan, and work in batches. Overcrowding keeps the chicken from browning evenly.",
+      "Brown the chicken 2 to 3 minutes on each side. Move it to a plate lined with a kitchen towel to soak up the excess oil. Repeat with the rest of the chicken.",
+      "In the same pan, add the minced ginger, garlic and half of the green onion. Save the rest of the green onion for the end. If the pan is dry, add 2 to 3 teaspoons of oil first.",
+      "Toss, then add the toasted sesame oil, soy sauce and dark brown sugar.",
+      "Stir the slurry once and pour it into the sauce. Cook 30 seconds, stirring constantly, until the sauce starts to thicken.",
+      "Add the fried chicken and the remaining green onion. Toss until the chicken is evenly coated.",
+      "Take the pan off the heat and serve right away, hot, over steamed rice."],
+    note:"Prep 10 minutes, cook 20 minutes, 30 minutes total. If the sauce gets too dry, stir in 1 to 2 tablespoons of water or chicken stock.\n\nThe source calls the thickener both cornstarch and corn flour. This entry treats them as the same thing and uses cornstarch throughout."}
 };
 
 /* ============================ MENUS (randomized per 2-week period) ============================ */
@@ -1033,6 +1060,7 @@ const GITEMS = [
   {n:"Dark soy sauce", sec:"🫙 Asian Pantry & Condiments", price:2.99, unit:"bottle"},
   {n:"Shaoxing wine (or dry sherry)", sec:"🫙 Asian Pantry & Condiments", price:3.49, unit:"bottle"},
   {n:"Cornstarch", sec:"🫙 Asian Pantry & Condiments", price:1.29, unit:"box"},
+  {n:"Dark brown sugar", sec:"🫙 Asian Pantry & Condiments", price:2.49, unit:"bag"},
   {n:"Hoisin sauce", sec:"🫙 Asian Pantry & Condiments", price:2.49, unit:"jar"},
   {n:"Toasted sesame oil", sec:"🫙 Asian Pantry & Condiments", price:3.49, unit:"bottle"},
   {n:"Chili paste (sambal)", sec:"🫙 Asian Pantry & Condiments", price:2.99, unit:"jar"},
@@ -2207,7 +2235,7 @@ function openRecipe(k,slot,i){
 // Non-dinner recipes (appetizers, sourdough, dessert, snacks, plus user-made tabs). Kept in their
 // own stores so they never enter allRecipeKeys(), the meal rotation, or the grocery lists.
 // Ingredients are plain text lines; "Heading:" lines start a new group.
-const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"},{id:"dinner",name:"Dinner"},{id:"sauces",name:"Sauces"}];
+const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"},{id:"sauces",name:"Sauces"}];
 const OR_BUILTIN = {
   "sourdough-simple-bread":{cats:["sourdough"], title:"Homemade Sourdough Bread, Step by Step", serves:"1 loaf", src:"alexandracooks.com", url:"https://alexandracooks.com/2017/10/24/artisan-sourdough-made-simple-sourdough-bread-demystified-a-beginners-guide-to-sourdough-baking/",
     ing:[{heading:"", rows:[
@@ -2580,30 +2608,6 @@ const OR_BUILTIN = {
       "Stir the melted butter, garlic powder and salt together in a small bowl. Dip each bundle in the butter, turn to coat, and set it seam-side down in a muffin well. Top each with 1/4 teaspoon Parmesan and a pinch of Italian seasoning.",
       "Bake until golden brown, 15 to 20 minutes. Take the bombs out of the pan and cool 5 minutes, or until cool enough to handle. Serve with warm marinara."],
     note:"Source note: thekitchn.com blocked automated fetching (403), so this entry was transcribed from copies that credit The Kitchn (Just A Pinch and Recipe Cart; Recipe Cart and recipething had the full steps). Ingredients matched across all three copies. Compare against the original page if you want to be sure.\n\nThe copies say to stir in \"garlic\" in the butter step, but the ingredient list only has 1/4 teaspoon garlic powder. This entry uses the garlic powder. The 12 servings figure comes from the Recipe Cart copy. No prep or cook time was given."},
-  "dinner-mongolian-chicken":{cats:["dinner"], title:"Mongolian Chicken", serves:"4", src:"currytrail.in", url:"https://www.currytrail.in/mongolian-chicken-recipe/",
-    ing:[{heading:"", rows:[
-      {text:"1 pound boneless chicken (breasts will do but thighs are highly recommended for juicy chicken)"},
-      {text:"1/4 cup cornstarch, plus 2 teaspoons extra for the sauce"},
-      {text:"Salt and pepper to taste"},
-      {text:"3 tablespoons vegetable oil, plus extra if needed (to fry the chicken strips)"},
-      {text:"1 teaspoon minced ginger"},
-      {text:"1 teaspoon minced garlic"},
-      {text:"1/2 cup green onion (white and green parts)"},
-      {text:"1/2 cup dark brown sugar"},
-      {text:"1/2 cup low sodium soy sauce (gluten-free if needed)"},
-      {text:"1 1/2 teaspoons toasted sesame oil"},
-      {text:"1/3 cup water"}]}],
-    steps:[
-      "Make the slurry first: mix 2 teaspoons of cornstarch into 1/3 cup water and set it aside.",
-      "Cut the chicken into thin strips. Put the strips in a zip-lock bag with the 1/4 cup cornstarch and a pinch of salt and pepper. Close the bag and shake until the chicken is evenly coated.",
-      "Heat the oil in a wok or large skillet over medium heat. Add the coated chicken a few strips at a time, without crowding the pan, and work in batches. Overcrowding keeps the chicken from browning evenly.",
-      "Brown the chicken 2 to 3 minutes on each side. Move it to a plate lined with a kitchen towel to soak up the excess oil. Repeat with the rest of the chicken.",
-      "In the same pan, add the minced ginger, garlic and half of the green onion. Save the rest of the green onion for the end. If the pan is dry, add 2 to 3 teaspoons of oil first.",
-      "Toss, then add the toasted sesame oil, soy sauce and dark brown sugar.",
-      "Stir the slurry once and pour it into the sauce. Cook 30 seconds, stirring constantly, until the sauce starts to thicken.",
-      "Add the fried chicken and the remaining green onion. Toss until the chicken is evenly coated.",
-      "Take the pan off the heat and serve right away, hot, over steamed rice."],
-    note:"Prep 10 minutes, cook 20 minutes, 30 minutes total. If the sauce gets too dry, stir in 1 to 2 tablespoons of water or chicken stock.\n\nThe source calls the thickener both cornstarch and corn flour. This entry treats them as the same thing and uses cornstarch throughout."},
   "sauces-toum-lebanese-garlic-sauce":{cats:["sauces","appetizers"], title:"Toum (Lebanese Garlic Sauce)", serves:"36", src:"unicornsinthekitchen.com", url:"https://www.unicornsinthekitchen.com/best-lebanese-garlic-sauce-toum/",
     ing:[{heading:"", rows:[
       {text:"1 cup garlic cloves (about 3 heads of garlic)"},
