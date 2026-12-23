@@ -233,6 +233,9 @@
   .or-sub .or-x{padding:7px 9px;color:var(--muted)}
   .or-tags{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:10px;font-size:.88rem}
   .or-tags label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+  .or-picks{background:var(--chip);border-radius:10px;padding:10px 12px;margin:6px 0 14px}
+  .or-picks input{width:20px;height:20px;accent-color:var(--accentA)}
+  #orMatch span.ing-text-in{border:none;padding-left:0}
   .bulk-tag-list{margin-bottom:14px}
   .bulk-tag-row{padding:12px 0;border-bottom:1px solid var(--line)}
   .bulk-tag-row:last-child{border-bottom:none}
@@ -376,7 +379,7 @@
 
   <section class="panel" id="otherRecipes">
     <h2 class="section-title">Other Recipes</h2>
-    <p class="lead">Appetizers, sourdough, dessert, snacks, syrups — anything that isn't a dinner main. These stay out of the two-week rotation and the grocery lists.</p>
+    <p class="lead">Appetizers, sourdough, dessert, snacks, syrups — anything that isn't a dinner main. These stay out of the two-week rotation. Open one to add it to a grocery list.</p>
     <div id="orSub" class="or-sub"></div>
     <div id="orBody"></div>
   </section>
@@ -1012,6 +1015,8 @@ const GITEMS = [
   {n:"Frozen meatballs", sec:"🥩 Meat & Seafood", price:5.49, unit:"bag"},
   {n:"Pepperoni", sec:"🥩 Meat & Seafood", price:3.49, unit:"pkg"},
   {n:"Salmon", sec:"🥩 Meat & Seafood", price:9.99, unit:"lb", divisible:true},
+  {n:"Steak (ribeye, strip or filet)", sec:"🥩 Meat & Seafood", price:12.99, unit:"lb", divisible:true},
+  {n:"Beef fat (raw)", sec:"🥩 Meat & Seafood", price:1.50, unit:"lb", divisible:true},
   // 🥦 Produce
   {n:"Yellow onions", sec:"🥦 Produce", price:0.50, unit:"onion"},
   {n:"Red onion", sec:"🥦 Produce", price:0.79, unit:"onion"},
@@ -1031,6 +1036,8 @@ const GITEMS = [
   {n:"Lemon", sec:"🥦 Produce", price:0.50, unit:"lemon"},
   {n:"Lime", sec:"🥦 Produce", price:0.50, unit:"lime"},
   {n:"Fresh parsley", sec:"🥦 Produce", price:0.79, unit:"bunch"},
+  {n:"Fresh basil", sec:"🥦 Produce", price:2.49, unit:"pack"},
+  {n:"Fresh rosemary", sec:"🥦 Produce", price:2.49, unit:"pack"},
   // 🧀 Dairy & Refrigerated
   {n:"Butter", sec:"🧀 Dairy & Refrigerated", staple:"butter", unit:"box"},
   {n:"Milk", sec:"🧀 Dairy & Refrigerated", staple:"milk", unit:"gallon"},
@@ -1044,6 +1051,10 @@ const GITEMS = [
   {n:"American cheese singles", sec:"🧀 Dairy & Refrigerated", price:2.49, unit:"pack"},
   {n:"Sour cream", sec:"🧀 Dairy & Refrigerated", price:1.99, unit:"tub"},
   {n:"Eggs", sec:"🧀 Dairy & Refrigerated", staple:"eggs", unit:"dozen"},
+  {n:"Cream cheese", sec:"🧀 Dairy & Refrigerated", price:2.29, unit:"block"},
+  {n:"Margarine", sec:"🧀 Dairy & Refrigerated", price:2.19, unit:"tub"},
+  {n:"Mozzarella (low-moisture block)", sec:"🧀 Dairy & Refrigerated", price:2.99, unit:"block"},
+  {n:"Pizza dough", sec:"🧀 Dairy & Refrigerated", price:1.99, unit:"ball"},
   // 🍝 Pasta, Rice, Sauces & Canned
   {n:"Spaghetti", sec:"🍝 Pasta, Rice, Sauces & Canned", staple:"pasta", unit:"box"},
   {n:"Fettuccine", sec:"🍝 Pasta, Rice, Sauces & Canned", staple:"pasta", unit:"box"},
@@ -1098,6 +1109,20 @@ const GITEMS = [
   {n:"Pancake mix", sec:"🌮 Bread, Tortillas & Mix", price:2.49, unit:"box"},
   {n:"Pancake/maple syrup", sec:"🌮 Bread, Tortillas & Mix", price:2.99, unit:"bottle"},
   {n:"Taco seasoning", sec:"🌮 Bread, Tortillas & Mix", price:1.00, unit:"packet"},
+  {n:"Sourdough bread loaf", sec:"🌮 Bread, Tortillas & Mix", price:4.49, unit:"loaf"},
+  {n:"Active dry yeast", sec:"🌮 Bread, Tortillas & Mix", price:0.99, unit:"packet"},
+  {n:"Everything bagel seasoning", sec:"🌮 Bread, Tortillas & Mix", price:2.49, unit:"jar"},
+  {n:"Poppy seeds", sec:"🌮 Bread, Tortillas & Mix", price:3.49, unit:"jar"},
+  {n:"Cooking spray", sec:"🌮 Bread, Tortillas & Mix", price:2.99, unit:"can"},
+  {n:"Granulated sugar", sec:"🧁 Baking & Sweets", price:3.29, unit:"bag"},
+  {n:"Powdered sugar", sec:"🧁 Baking & Sweets", price:2.29, unit:"bag"},
+  {n:"Vanilla extract", sec:"🧁 Baking & Sweets", price:4.99, unit:"bottle"},
+  {n:"Ground cinnamon", sec:"🧁 Baking & Sweets", price:1.99, unit:"jar"},
+  {n:"Cinnamon sticks", sec:"🧁 Baking & Sweets", price:3.99, unit:"jar"},
+  {n:"White candy melts", sec:"🧁 Baking & Sweets", price:3.99, unit:"bag"},
+  {n:"Red cookie icing", sec:"🧁 Baking & Sweets", price:2.99, unit:"pouch"},
+  {n:"Sanding sugar (red & green)", sec:"🧁 Baking & Sweets", price:3.49, unit:"pack"},
+  {n:"Little Debbie Christmas Tree Cakes", sec:"🧁 Baking & Sweets", price:2.99, unit:"box"},
   // 🧊 Costco Prepared
   {n:"Costco stuffed bell peppers", sec:"🧊 Costco Prepared", price:14.99, unit:"package"},
   {n:"Costco lasagna", sec:"🧊 Costco Prepared", price:19.99, unit:"tray"},
@@ -1106,7 +1131,7 @@ const GITEMS = [
 ];
 let customItems = load('mp_customItems_v1', []);   // [{n, sec, unit, divisible, always, price}] — user-created catalog items
 function saveCustomItems(){ save('mp_customItems_v1', customItems); }
-function allItems(){ return GITEMS.concat(customItems); }
+function allItems(){ return GITEMS.concat(customItems.filter(c=>!GITEMS.some(g=>g.n===c.n))); }
 
 /* ============================ DATES / ROTATION ============================ */
 const ANCHOR = new Date(2026,0,4);              // Sunday, Jan 4 2026 — period 0 start
@@ -1136,10 +1161,14 @@ const ckChecks = p => "mp_checks_"+p;
 const ckCustom = p => "mp_custom_"+p;
 const ckMeals  = p => "mp_meals_"+p;
 const ckScale  = p => "mp_scale_"+p;
+const ckOrPicks = p => "mp_orPicks_"+p;
 function load(key,fb){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fb; }catch(e){ return fb; } }
 function save(key,val){ try{ localStorage.setItem(key,JSON.stringify(val)); }catch(e){} scheduleSyncPush(); }
 let checks = { A:load(ckChecks(CTX.A.key),{}), B:load(ckChecks(CTX.B.key),{}) };
 let custom = { A:load(ckCustom(CTX.A.key),[]),  B:load(ckCustom(CTX.B.key),[]) };
+// Other Recipes added to each cycle's grocery list: { [recipeKey]: 1 }. Stored per period like
+// checks, so at rotation B's picks become A's and the old A picks are never read again.
+let orPicks = { A:load(ckOrPicks(CTX.A.key),{}), B:load(ckOrPicks(CTX.B.key),{}) };
 
 /* ============================ EDITABLE MEAL PLAN ============================ */
 // A cycle's plan is a 14-slot array of recipe keys (or null for an empty day).
@@ -1545,6 +1574,7 @@ function saveItemEdit(){
     // recipe rows link to the item by name — repoint them (incl. an open draft)
     const relink=ing=>ing.forEach(g=>g.rows.forEach(r=>{ if(r.item===old) r.item=f.n; }));
     Object.values(customRecipes).forEach(r=>relink(r.ing));
+    Object.values(otherRecipes).forEach(r=>relink(r.ing)); saveOther();
     Object.values(recipeEdits).forEach(e=>{ if(e && e.ing) relink(e.ing); });
     if(recipeDraft) relink(recipeDraft.ing);
     saveCustomRecipes(); saveRecipeEdits();
@@ -1959,6 +1989,7 @@ function gid(sec,name){ return slug(sec)+"__"+slug(name); }   // stable id, inde
 function unitLabel(unit,q){
   if(unit==="lb") return "lb";
   if(q===1) return unit;
+  if(unit==="loaf") return "loaves";
   if(/o$/.test(unit)) return unit+"es";            // tomato -> tomatoes
   if(/(ch|sh|s|x|z)$/.test(unit)) return unit+"es"; // bunch -> bunches, box -> boxes
   return unit+"s";
@@ -1978,12 +2009,17 @@ function effectiveGrocery(slot){
     .map((k,i)=> (k && k!==LEFTOVERS) ? {key:k, scale:(mealScale[slot][i]||1)} : null)
     .filter(Boolean);
   const contrib={}, usedBy={};
+  const addRow=(row,scale,title)=>{
+    if(!row.item) return;
+    contrib[row.item] = (contrib[row.item]||0) + (row.qty||0)*scale;
+    (usedBy[row.item] || (usedBy[row.item]=new Set())).add(title);
+  };
   occurrences.forEach(o=>{
-    flattenRows(recipeData(o.key).ing).forEach(row=>{
-      if(!row.item) return;
-      contrib[row.item] = (contrib[row.item]||0) + row.qty*o.scale;
-      (usedBy[row.item] || (usedBy[row.item]=new Set())).add(o.key);
-    });
+    flattenRows(recipeData(o.key).ing).forEach(row=>addRow(row, o.scale, baseRecipe(o.key).title));
+  });
+  orPicked(slot).forEach(k=>{
+    const title=orAll()[k].title;
+    flattenRows(orLinkedIng(k)).forEach(row=>addRow(row, 1, title));
   });
   const sections=[], idx={};
   function sec(name){ if(idx[name]==null){ idx[name]=sections.length; sections.push({sec:name,items:[]}); } return sections[idx[name]]; }
@@ -1991,7 +2027,7 @@ function effectiveGrocery(slot){
     const rawQty = item.always ? 1 : (contrib[item.n]||0);
     if(rawQty<=0) return;
     const qty = item.always ? 1 : (item.divisible ? Math.ceil(rawQty*2)/2 : Math.ceil(rawQty-1e-9));
-    const used = item.always ? [] : [...(usedBy[item.n]||[])].map(k=>baseRecipe(k)&&escHTML(baseRecipe(k).title)).filter(Boolean);
+    const used = item.always ? [] : [...(usedBy[item.n]||[])].map(escHTML);
     sec(item.sec).items.push({item, qty, used});
   });
   return sections;
@@ -2031,6 +2067,12 @@ function renderGrocery(slot){
     const rows = unchecked.map(e=>groceryRowHTML(slot,e)).join("");
     html+=`<div class="gsection"><h4>${section.sec}<span class="sub">${money(subtotal)}</span></h4><ul class="glist">${rows}</ul></div>`;
   });
+  orUnmatched(slot).forEach(group=>{
+    const entries = group.lines.map(l=>({id:l.id, text:l.text, title:group.title, checked:!!checks[slot][l.id]}));
+    entries.filter(e=>e.checked).forEach(e=>purchased.push({row:orLineHTML(slot,e), p:0}));
+    const rows = entries.filter(e=>!e.checked).map(e=>orLineHTML(slot,e)).join("");
+    if(rows) html+=`<div class="gsection custom"><h4>📖 ${escHTML(group.title)}<span class="sub">no price</span></h4><ul class="glist">${rows}</ul></div>`;
+  });
   // custom items
   if(custom[slot].length){
     const centries = custom[slot].map(item=>{ const id="c-"+item.id, p=item.price||0; return {item,id,p,checked:!!checks[slot][id]}; });
@@ -2060,6 +2102,7 @@ function updateTotals(slot){
     const id="c-"+item.id, p=item.price||0; total+=p; count++;
     if(checks[slot][id]) done++; else remaining+=p;
   });
+  orUnmatched(slot).forEach(group=>group.lines.forEach(l=>{ count++; if(checks[slot][l.id]) done++; }));
   document.getElementById("tot"+slot).textContent=money(total);
   document.getElementById("rem"+slot).textContent=money(remaining);
   document.getElementById("cnt"+slot).textContent=`${done} / ${count}`;
@@ -2245,16 +2288,17 @@ function openRecipe(k,slot,i){
 
 /* ============================ OTHER RECIPES ============================ */
 // Non-dinner recipes (appetizers, sourdough, dessert, snacks, plus user-made tabs). Kept in their
-// own stores so they never enter allRecipeKeys(), the meal rotation, or the grocery lists.
+// own stores so they never enter allRecipeKeys() or the meal rotation. They reach a grocery list
+// only when picked on their detail page.
 // Ingredients are plain text lines; "Heading:" lines start a new group.
 const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"},{id:"sauces",name:"Sauces"}];
 const OR_BUILTIN = {
   "sourdough-simple-bread":{cats:["sourdough"], title:"Homemade Sourdough Bread, Step by Step", serves:"1 loaf", src:"alexandracooks.com", url:"https://alexandracooks.com/2017/10/24/artisan-sourdough-made-simple-sourdough-bread-demystified-a-beginners-guide-to-sourdough-baking/",
     ing:[{heading:"", rows:[
-      {text:"50–100 g active, bubbly sourdough starter (she uses 100 g)"},
-      {text:"375 g warm water (she has used up to 380 g)"},
-      {text:"500 g bread flour (she uses 400 g high-protein bread flour plus 100 g Type 85 malted flour)"},
-      {text:"9–13 g fine sea salt (she uses 12 g; Diamond Crystal kosher also works)"}]}],
+      {text:"50–100 g active, bubbly sourdough starter (she uses 100 g)", item:null},
+      {text:"375 g warm water (she has used up to 380 g)", item:null},
+      {text:"500 g bread flour (she uses 400 g high-protein bread flour plus 100 g Type 85 malted flour)", item:"Bread/all-purpose flour", qty:0.22},
+      {text:"9–13 g fine sea salt (she uses 12 g; Diamond Crystal kosher also works)", item:null}]}],
     steps:[
       "Whisk the starter and water in a large bowl. Add the flour and salt and mix until a rough dough forms. Cover and rest 30 minutes.",
       "Stretch and fold: lift a corner of the dough, pull it into the center, and repeat around the dough for 4–5 folds. Rest 30 minutes between sets and do four sets over 2 hours. Even one set helps.",
@@ -2271,29 +2315,29 @@ const OR_BUILTIN = {
   "sourdough-pizza-wreath":{cats:["appetizers","sourdough"], title:"Sourdough Pizza Wreath", serves:"12", src:"countryroadssourdough.com", url:"https://countryroadssourdough.com/sourdough-pizza-wreath/",
     ing:[
       {heading:"Levain", rows:[
-        {text:"15 g active sourdough starter (1 Tbsp)"},
-        {text:"70 g all-purpose flour (1/2 cup)"},
-        {text:"70 g water (1/4 cup plus 2 tsp)"}]},
+        {text:"15 g active sourdough starter (1 Tbsp)", item:null},
+        {text:"70 g all-purpose flour (1/2 cup)", item:"Bread/all-purpose flour", qty:0.03},
+        {text:"70 g water (1/4 cup plus 2 tsp)", item:null}]},
       {heading:"Dough", rows:[
-        {text:"350 g water (1 1/2 cups)"},
-        {text:"600 g bread flour (4 1/2 cups)"},
-        {text:"150 g active levain (2/3 cup)"},
-        {text:"20 g honey (1 heaping Tbsp)"},
-        {text:"30 g olive oil (2 Tbsp)"},
-        {text:"10 g salt (2 tsp)"},
-        {text:"2 g pizza or Italian seasoning, optional (2 tsp)"}]},
+        {text:"350 g water (1 1/2 cups)", item:null},
+        {text:"600 g bread flour (4 1/2 cups)", item:"Bread/all-purpose flour", qty:0.26},
+        {text:"150 g active levain (2/3 cup)", item:null},
+        {text:"20 g honey (1 heaping Tbsp)", item:"Honey", qty:0.06},
+        {text:"30 g olive oil (2 Tbsp)", item:"Olive oil", qty:0.06},
+        {text:"10 g salt (2 tsp)", item:null},
+        {text:"2 g pizza or Italian seasoning, optional (2 tsp)", item:null}]},
       {heading:"Filling", rows:[
-        {text:"170 g pepperoni slices (6 oz)"},
-        {text:"453 g shredded mozzarella (1 lb)"},
-        {text:"1/4 cup fresh basil, chopped, optional"}]},
+        {text:"170 g pepperoni slices (6 oz)", item:"Pepperoni", qty:1},
+        {text:"453 g shredded mozzarella (1 lb)", item:"Shredded mozzarella", qty:2},
+        {text:"1/4 cup fresh basil, chopped, optional", item:"Fresh basil", qty:1}]},
       {heading:"Topping", rows:[
-        {text:"45 g olive oil (3 Tbsp)"},
-        {text:"2 g Italian seasoning (1 tsp)"}]},
+        {text:"45 g olive oil (3 Tbsp)", item:"Olive oil", qty:0.09},
+        {text:"2 g Italian seasoning (1 tsp)", item:null}]},
       {heading:"Garlic butter", rows:[
-        {text:"28 g butter (2 Tbsp)"},
-        {text:"4 g minced garlic (2 tsp)"}]},
+        {text:"28 g butter (2 Tbsp)", item:"Butter", qty:0.06},
+        {text:"4 g minced garlic (2 tsp)", item:"Garlic", qty:0.1}]},
       {heading:"To serve", rows:[
-        {text:"Warm marinara for dipping"}]}],
+        {text:"Warm marinara for dipping", item:"Pasta sauce", qty:0.5}]}],
     steps:[
       "About 10 hours ahead, feed the starter at a 1:5:5 ratio (starter : flour : water) and let it sit around 72°F until doubled and bubbly. Skip this if your starter is already active and you have 150 g ready.",
       "Mix all the dough ingredients in a stand mixer with the dough hook and knead 3–4 minutes, until the dough pulls away from the sides. Add a little flour if it's too sticky. Cover the bowl.",
@@ -2310,16 +2354,16 @@ const OR_BUILTIN = {
     note:"To bake later, shape the wreath, let it rise 30–60 minutes, then refrigerate covered up to 24 hours. Take it out while the oven preheats and bake as directed. Leftovers keep covered in the fridge up to 4 days; reheat on a parchment-lined sheet until the cheese is melted. About 457 calories per slice."},
   "sourdough-discard-hamburger-buns":{cats:["sourdough"], title:"Sourdough Discard Hamburger Buns", serves:"8–10 buns", src:"macromiranda.com", url:"https://www.macromiranda.com/post/sourdough-discard-hamburger-buns",
     ing:[{heading:"", rows:[
-      {text:"250 g lukewarm water (1 cup)"},
-      {text:"1 Tbsp sugar"},
-      {text:"2 tsp instant yeast"},
-      {text:"100 g sourdough discard"},
-      {text:"1 large egg"},
-      {text:"500 g all-purpose flour"},
-      {text:"2 Tbsp unsalted butter, melted"},
-      {text:"1 tsp salt"},
-      {text:"1 egg, beaten, for the egg wash"},
-      {text:"Sesame seeds, poppy seeds, or everything bagel seasoning, optional"}]}],
+      {text:"250 g lukewarm water (1 cup)", item:null},
+      {text:"1 Tbsp sugar", item:null},
+      {text:"2 tsp instant yeast", item:"Instant yeast", qty:0.9},
+      {text:"100 g sourdough discard", item:null},
+      {text:"1 large egg", item:"Eggs", qty:0.08},
+      {text:"500 g all-purpose flour", item:"Bread/all-purpose flour", qty:0.22},
+      {text:"2 Tbsp unsalted butter, melted", item:"Butter", qty:0.06},
+      {text:"1 tsp salt", item:null},
+      {text:"1 egg, beaten, for the egg wash", item:"Eggs", qty:0.08},
+      {text:"Sesame seeds, poppy seeds, or everything bagel seasoning, optional", item:"Sesame seeds", qty:0.1}]}],
     steps:[
       "In a large bowl, mix the water, sugar, and yeast. Let it sit 5–10 minutes until foamy.",
       "Add the sourdough discard, egg, flour, salt, and melted butter.",
@@ -2334,17 +2378,17 @@ const OR_BUILTIN = {
   "sourdough-garlic-knots":{cats:["appetizers","sourdough"], title:"Sourdough Garlic Knots", serves:"12", src:"madeinmotherhood.com", url:"https://madeinmotherhood.com/sourdough-garlic-knots/",
     ing:[
       {heading:"Dough", rows:[
-        {text:"125 g filtered water"},
-        {text:"100 g sourdough starter, at its peak"},
-        {text:"325 g bread flour"},
-        {text:"10 g sea salt"},
-        {text:"50 g butter, melted"}]},
+        {text:"125 g filtered water", item:null},
+        {text:"100 g sourdough starter, at its peak", item:null},
+        {text:"325 g bread flour", item:"Bread/all-purpose flour", qty:0.14},
+        {text:"10 g sea salt", item:null},
+        {text:"50 g butter, melted", item:"Butter", qty:0.11}]},
       {heading:"Garlic butter", rows:[
-        {text:"2 Tbsp olive oil"},
-        {text:"4–6 cloves garlic, minced (or 1/2 tsp garlic powder)"},
-        {text:"5 Tbsp unsalted butter"},
-        {text:"1/4 tsp salt"},
-        {text:"2 Tbsp chopped parsley, optional"}]}],
+        {text:"2 Tbsp olive oil", item:"Olive oil", qty:0.06},
+        {text:"4–6 cloves garlic, minced (or 1/2 tsp garlic powder)", item:"Garlic", qty:0.5},
+        {text:"5 Tbsp unsalted butter", item:"Butter", qty:0.16},
+        {text:"1/4 tsp salt", item:null},
+        {text:"2 Tbsp chopped parsley, optional", item:"Fresh parsley", qty:0.25}]}],
     steps:[
       "Stir the water and starter together in a large bowl until the starter dissolves. Sift in the salt and flour and mix until a shaggy dough forms.",
       "Let the melted butter cool until it isn't hot to the touch, then work it into the dough by hand until fully combined.",
@@ -2360,12 +2404,12 @@ const OR_BUILTIN = {
     note:"Use filtered water, since the fluoride in tap water can slow fermentation. Use bread flour; the author says all-purpose gives dense knots with a tough outside. With salted butter, cut back the added salt. Don't bulk ferment in the fridge, it's too cold. If you want to chill the dough, do it before or after bulk, and add about an hour to the rise to let it warm back up. The author says freezing before or after baking should work; if frozen before baking, move the dough to the fridge the night before so it thaws fully.\n\nSample schedule: feed starter at 9 PM the night before, mix at 10 AM, stretch and folds at 10:30 and 11, shape at 4 PM, bake and make the garlic butter at 6 PM."},
   "sourdough-sandwich-rolls":{cats:["sourdough"], title:"Sourdough Sandwich Rolls", serves:"5 rolls", src:"pantrymama.com", url:"https://pantrymama.com/sourdough-sandwich-rolls/",
     ing:[{heading:"", rows:[
-      {text:"100 g sourdough starter, fed and bubbly"},
-      {text:"20 g sugar"},
-      {text:"250 g water"},
-      {text:"30 g olive oil"},
-      {text:"500 g bread flour"},
-      {text:"10 g salt"}]}],
+      {text:"100 g sourdough starter, fed and bubbly", item:null},
+      {text:"20 g sugar", item:null},
+      {text:"250 g water", item:null},
+      {text:"30 g olive oil", item:"Olive oil", qty:0.06},
+      {text:"500 g bread flour", item:"Bread/all-purpose flour", qty:0.22},
+      {text:"10 g salt", item:null}]}],
     steps:[
       "Stir the starter, sugar, and water in a mixing bowl until dissolved.",
       "Pour in the oil, then add the flour and salt on top.",
@@ -2381,12 +2425,12 @@ const OR_BUILTIN = {
     note:"The recipe card says to divide into four pieces, but the blog text says 5 rolls at about 180 g or 8 smaller rolls at about 110 g. The dough weighs about 910 g, so 5 at 180 g is the version that matches the yield. The post gives no bulk or proof times; go by the visual cues (50% rise, then soft and puffy). Sample schedule: feed starter at 10 PM, mix and knead at 7 AM, shape at noon, bake at 6 PM.\n\nDiscard works: add a pinch of yeast, or a teaspoon if you're in a hurry. Up to 200 g of the bread flour can be whole wheat (add a little more water). Stays soft 48 hours at room temperature in a sealed bag; freeze cooled rolls up to 4 months.\n\nVariations: Italian herb and cheese (Italian seasoning and Parmesan after the egg wash), honey wheat (20 g honey instead of sugar, 100 g whole wheat for 100 g bread flour, honey butter after baking), jalapeño cheddar (cheddar and jalapeño after the egg wash), honey oat (50–100 g oats in the dough and on top, honey butter after baking)."},
   "sourdough-sandwich-bread":{cats:["sourdough"], title:"Easy Sourdough Sandwich Bread", serves:"1 loaf", src:"theclevercarrot.com", url:"https://www.theclevercarrot.com/2020/04/easy-sourdough-sandwich-bread/",
     ing:[{heading:"", rows:[
-      {text:"500 g (4 cups) all purpose flour"},
-      {text:"60 g (4 tbsp) unsalted butter, softened, cut into cubes"},
-      {text:"12 g (1 tbsp) sugar"},
-      {text:"9 g fine sea salt"},
-      {text:"50 g (1/4 cup) bubbly, active sourdough starter (100% hydration)"},
-      {text:"270 g (1 cup + 2 tbsp) warm water"}]}],
+      {text:"500 g (4 cups) all purpose flour", item:"Bread/all-purpose flour", qty:0.22},
+      {text:"60 g (4 tbsp) unsalted butter, softened, cut into cubes", item:"Butter", qty:0.13},
+      {text:"12 g (1 tbsp) sugar", item:null},
+      {text:"9 g fine sea salt", item:null},
+      {text:"50 g (1/4 cup) bubbly, active sourdough starter (100% hydration)", item:null},
+      {text:"270 g (1 cup + 2 tbsp) warm water", item:null}]}],
     steps:[
       "In a stand mixer fitted with the paddle attachment, add the flour, butter, sugar, and salt. Mix on low until combined and the butter looks like crumbs.",
       "Add the starter and warm water. Mix until the flour is fully absorbed, finishing by hand if needed. The dough will feel slightly sticky and elastic. Cover with plastic wrap or a damp towel and rest 30 minutes. Feed your starter with fresh flour and water in the meantime.",
@@ -2402,24 +2446,24 @@ const OR_BUILTIN = {
   "sourdough-bagels":{cats:["sourdough"], title:"Sourdough Bagels", serves:"8 bagels", src:"littlespoonfarm.com", url:"https://littlespoonfarm.com/sourdough-bagels-recipe/",
     ing:[
       {heading:"Active starter (makes 1/2 cup / 100 g)", rows:[
-        {text:"1 Tbsp (15 g) sourdough starter"},
-        {text:"1/3 cup + 1 Tbsp (50 g) all-purpose flour"},
-        {text:"3 1/2 Tbsp (50 g) water"}]},
+        {text:"1 Tbsp (15 g) sourdough starter", item:null},
+        {text:"1/3 cup + 1 Tbsp (50 g) all-purpose flour", item:"Bread/all-purpose flour", qty:0.02},
+        {text:"3 1/2 Tbsp (50 g) water", item:null}]},
       {heading:"Bagel dough", rows:[
-        {text:"1/2 cup (100 g) active sourdough starter"},
-        {text:"1 cup + 1 Tbsp (255 g) water"},
-        {text:"2 Tbsp (40 g) honey, or sugar"},
-        {text:"2 tsp (10 g) fine sea salt"},
-        {text:"4 cups + 2 Tbsp (500 g) bread flour"}]},
+        {text:"1/2 cup (100 g) active sourdough starter", item:null},
+        {text:"1 cup + 1 Tbsp (255 g) water", item:null},
+        {text:"2 Tbsp (40 g) honey, or sugar", item:"Honey", qty:0.12},
+        {text:"2 tsp (10 g) fine sea salt", item:null},
+        {text:"4 cups + 2 Tbsp (500 g) bread flour", item:"Bread/all-purpose flour", qty:0.22}]},
       {heading:"Water bath", rows:[
-        {text:"6 cups water"},
-        {text:"1 Tbsp granulated sugar"}]},
+        {text:"6 cups water", item:null},
+        {text:"1 Tbsp granulated sugar", item:null}]},
       {heading:"Optional toppings", rows:[
-        {text:"Sesame seeds"},
-        {text:"Everything bagel seasoning"},
-        {text:"Salt (sprinkle on top, don't dip)"},
-        {text:"Poppy seeds"},
-        {text:"Shredded cheese"}]}],
+        {text:"Sesame seeds", item:"Sesame seeds", qty:0.25},
+        {text:"Everything bagel seasoning", item:"Everything bagel seasoning", qty:0.25},
+        {text:"Salt (sprinkle on top, don't dip)", item:null},
+        {text:"Poppy seeds", item:"Poppy seeds", qty:0.25},
+        {text:"Shredded cheese", item:"Shredded cheddar", qty:0.25}]}],
     steps:[
       "12 hours before mixing the dough, add the starter, all-purpose flour, and water to a clean jar and stir until combined. Loosely cover and let it rise at room temperature until doubled with plenty of bubbles on the surface and sides. This makes about 115 g, slightly more than the 100 g needed, since some sticks to the jar.",
       "In a stand mixer bowl, stir together the active starter, water, honey, and salt with a spatula. Add the bread flour and bring it together with your hands as best you can. The dough will be very stiff.",
@@ -2433,15 +2477,15 @@ const OR_BUILTIN = {
     note:"Overnight recipe: feed the starter the evening before, mix, then let the dough rest 8–12 hours. If bagels stick, flour the bottoms or the parchment.\n\nCinnamon raisin: add 2 tsp ground cinnamon to the dry ingredients, then knead in 3/4 cup raisins after kneading.\n\nWarm or humid kitchen: cut the water by 50 g in the first mix, add the rest slowly until the hydration is right, and expect to bake a few minutes longer.\n\nWithout a scale: spoon flour into the measuring cup until heaped, then level with a knife.\n\nStorage: covered at room temperature up to 1 week; the fridge isn't recommended. Freeze cooled bagels wrapped individually up to 3 months. Unbaked: freeze shaped, risen bagels on a sheet 1–2 hours, then bag them with parchment between layers. Thaw overnight in the fridge, then boil and bake straight from the fridge. Reheat thawed bagels by splitting and toasting. About 262 calories per bagel."},
   "sourdough-garlic-bread":{cats:["appetizers","sourdough"], title:"Sourdough Garlic Bread with Parmesan", serves:"8", src:"littlebroken.com", url:"https://www.littlebroken.com/sourdough-garlic-bread/",
     ing:[{heading:"", rows:[
-      {text:"1 (16 oz) loaf white sourdough bread"},
-      {text:"1/2 cup (1 stick) unsalted butter, softened"},
-      {text:"2 cloves fresh garlic, grated or pressed"},
-      {text:"1/4 tsp garlic powder"},
-      {text:"1/4 tsp Italian seasoning"},
-      {text:"1/4 tsp kosher salt"},
-      {text:"2 Tbsp fresh minced parsley"},
-      {text:"1/4 cup freshly grated Parmesan cheese"},
-      {text:"Fresh black pepper, to taste"}]}],
+      {text:"1 (16 oz) loaf white sourdough bread", item:"Sourdough bread loaf", qty:1},
+      {text:"1/2 cup (1 stick) unsalted butter, softened", item:"Butter", qty:0.25},
+      {text:"2 cloves fresh garlic, grated or pressed", item:"Garlic", qty:0.2},
+      {text:"1/4 tsp garlic powder", item:null},
+      {text:"1/4 tsp Italian seasoning", item:null},
+      {text:"1/4 tsp kosher salt", item:null},
+      {text:"2 Tbsp fresh minced parsley", item:"Fresh parsley", qty:0.25},
+      {text:"1/4 cup freshly grated Parmesan cheese", item:"Grated Parmesan", qty:0.2},
+      {text:"Fresh black pepper, to taste", item:null}]}],
     steps:[
       "Preheat the oven to 400°F.",
       "Cut the loaf in half lengthwise. In a small bowl, mix the butter, fresh garlic, garlic powder, Italian seasoning, salt, parsley, and Parmesan, then add black pepper to taste. Spread the butter over both cut halves.",
@@ -2451,12 +2495,12 @@ const OR_BUILTIN = {
     note:"Oval loaves work best. Store-bought or homemade sourdough both work. Use fresh garlic and garlic powder together, and skip jarred or pre-chopped garlic. Grate the Parmesan fresh; Parmigiano-Reggiano or Pecorino Romano also work. Dried oregano can replace the Italian seasoning. With salted butter, leave out the added salt. Extra garlic butter keeps in the fridge 1–2 weeks, per the author in a reader comment; the page gives no storage advice for the baked bread. About 296 calories per 2 slices."},
   "appetizers-garlic-parmesan-steak-fries":{cats:["appetizers"], title:"Garlic Parmesan Baked Steak Fries", serves:"", src:"the36thavenue.com", url:"https://www.the36thavenue.com/baked-garlic-parmesan-steak-fries/",
     ing:[{heading:"", rows:[
-      {text:"6–7 medium russet potatoes, cleaned and cut into fry-size pieces"},
-      {text:"2 Tbsp olive oil"},
-      {text:"1/2 cup shredded Parmesan cheese"},
-      {text:"1–2 Tbsp granulated garlic"},
-      {text:"1–2 tsp table salt or fine kosher salt"},
-      {text:"1 Tbsp parsley"}]}],
+      {text:"6–7 medium russet potatoes, cleaned and cut into fry-size pieces", item:"Yukon gold / russet potatoes", qty:0.6},
+      {text:"2 Tbsp olive oil", item:"Olive oil", qty:0.06},
+      {text:"1/2 cup shredded Parmesan cheese", item:"Grated Parmesan", qty:0.4},
+      {text:"1–2 Tbsp granulated garlic", item:null},
+      {text:"1–2 tsp table salt or fine kosher salt", item:null},
+      {text:"1 Tbsp parsley", item:"Fresh parsley", qty:0.2}]}],
     steps:[
       "Preheat the oven to 450°F.",
       "Line a large baking sheet with foil and spray it lightly with cooking spray.",
@@ -2468,14 +2512,14 @@ const OR_BUILTIN = {
     note:"Steak fries are cut thicker than regular fries, with the skin left on. The source gives no serving count (the recipe card says 1, which can't be right for 6–7 potatoes), so none is listed here. It also doesn't say when to add the parsley; it's in the toss with everything else. The author serves these with burgers, or as the chips alongside fried cod. About 50 minutes total."},
   "tallow-how-to-make-beef-tallow":{cats:["tallow"], title:"How to Make Beef Tallow (Rendering Beef Fat)", serves:"", src:"homemakerspurpose.com", url:"https://homemakerspurpose.com/how-to-make-beef-tallow/",
     ing:[{heading:"", rows:[
-      {text:"Raw beef fat, cut or ground into small pieces (enough to fill your Dutch oven)"}]},
+      {text:"Raw beef fat, cut or ground into small pieces (enough to fill your Dutch oven)", item:"Beef fat (raw)", qty:5}]},
       {heading:"Tools", rows:[
-      {text:"Dutch oven"},
-      {text:"Knife and cutting board"},
-      {text:"Strainer, plus cheesecloth or a filter"},
-      {text:"Large glass measuring bowl (8-cup)"},
-      {text:"Funnel"},
-      {text:"Glass storage jars (quart-size mason jars)"}]}],
+      {text:"Dutch oven", item:null},
+      {text:"Knife and cutting board", item:null},
+      {text:"Strainer, plus cheesecloth or a filter", item:null},
+      {text:"Large glass measuring bowl (8-cup)", item:null},
+      {text:"Funnel", item:null},
+      {text:"Glass storage jars (quart-size mason jars)", item:null}]}],
     steps:[
       "Cut or grind the fat into small pieces. Your butcher can grind it for you, or use a food processor or chop by hand.",
       "Set a Dutch oven over low heat. Don't add water. Fill the pot with the raw beef fat.",
@@ -2487,9 +2531,9 @@ const OR_BUILTIN = {
     note:"TYPES OF BEEF FAT. Suet: the hard white fat around the kidneys. It's the most prized for tallow, with a higher melting point and the mildest beef flavor, so it's best for cooking and baking. Fat cap: the fat on the outside of cuts like brisket and ribeye. It's thicker and softer than suet, with more impurities, but it renders fine for cooking. Belly fat: easy to render, but the beef flavor is strong, so save it for soap, leather care, or sugar scrubs. Marbled fat: the fat running through the meat. It's not worth rendering. For cooking, stick with suet and fat cap. The page also shows leaf fat in a photo caption but doesn't discuss it. TIPS. Never add water; it can trap impurities and make the tallow spoil or mold. Smaller pieces render faster and give a better yield. Low heat keeps it from burning and tasting burnt. STORAGE. Use airtight glass jars, not plastic, which can melt or leach into hot tallow. Kept airtight in a cool, dark place, it lasts up to about a year. Smoke point is around 400°F. The page gives no fat weight, yield, serving count, or times, so none are listed here."},
   "appetizers-french-fries":{cats:["appetizers"], title:"French Fries", serves:"4", src:"missinthekitchen.com", url:"https://www.missinthekitchen.com/french-fries/",
     ing:[{heading:"", rows:[
-      {text:"2 pounds russet potatoes"},
-      {text:"4 cups vegetable oil"},
-      {text:"Kosher salt or seasoning salt"}]}],
+      {text:"2 pounds russet potatoes", item:"Yukon gold / russet potatoes", qty:0.4},
+      {text:"4 cups vegetable oil", item:"Vegetable/peanut oil", qty:0.67},
+      {text:"Kosher salt or seasoning salt", item:null}]}],
     steps:[
       "Scrub and peel the potatoes.",
       "Cut them into 1/8 inch strips.",
@@ -2504,19 +2548,19 @@ const OR_BUILTIN = {
     note:"Adapted from the source: fries are cut 1/8 inch (the page says 1/4 inch) and the first fry is 2–3 minutes (the page says 3–5). The second fry is also 2–3 minutes (the page says 4–5), since thinner fries cook faster. Watch them closely at 400°F. Use russets, and don't overcrowd the pan. A deep-fry thermometer helps. Peanut or vegetable oil works best. Salt them right out of the oil. Single-fry option from the page: 375°F for 8–10 minutes, less crispy. Oven option: toss in oil and salt, bake at 425°F in a single layer about 15 minutes, flipping halfway. About 30 minutes total; 461 calories per serving."},
   "steak-how-to-cook-steak-on-the-stove":{cats:["steak"], title:"How to Cook Steak on the Stove", serves:"", src:"foodnetwork.com", url:"https://www.foodnetwork.com/how-to/packages/help-around-the-kitchen/photos/how-to-make-the-best-steak",
     ing:[{heading:"", rows:[
-      {text:"Boneless steak, 1–1 1/2 inches thick (ribeye, New York strip, or filet mignon)"},
-      {text:"Olive oil"},
-      {text:"Kosher salt"},
-      {text:"Freshly ground black pepper"},
-      {text:"Butter (a dollop, added in the last minute)"},
-      {text:"Fresh rosemary and crushed garlic cloves, or other aromatics and herbs"}]},
+      {text:"Boneless steak, 1–1 1/2 inches thick (ribeye, New York strip, or filet mignon)", item:"Steak (ribeye, strip or filet)", qty:1},
+      {text:"Olive oil", item:"Olive oil", qty:0.05},
+      {text:"Kosher salt", item:null},
+      {text:"Freshly ground black pepper", item:null},
+      {text:"Butter (a dollop, added in the last minute)", item:"Butter", qty:0.05},
+      {text:"Fresh rosemary and crushed garlic cloves, or other aromatics and herbs", item:"Fresh rosemary", qty:1}]},
       {heading:"Tools", rows:[
-      {text:"Heavy-bottomed skillet (cast iron or stainless steel)"},
-      {text:"Tongs"},
-      {text:"Instant-read thermometer"},
-      {text:"Paper towels"},
-      {text:"Cutting board"},
-      {text:"Aluminum foil"}]}],
+      {text:"Heavy-bottomed skillet (cast iron or stainless steel)", item:null},
+      {text:"Tongs", item:null},
+      {text:"Instant-read thermometer", item:null},
+      {text:"Paper towels", item:null},
+      {text:"Cutting board", item:null},
+      {text:"Aluminum foil", item:null}]}],
     steps:[
       "Take the steak out of the refrigerator 30 minutes before cooking so it cooks evenly.",
       "Pat it dry with a paper towel. A dry surface browns better.",
@@ -2528,13 +2572,13 @@ const OR_BUILTIN = {
     note:"Adapted from the source, which is a technique guide. It gives no ingredient amounts, servings, or prep time, so none are listed here.\n\nCHOOSING A CUT. Pick a boneless cut 1–1 1/2 inches thick with good marbling: ribeye or New York strip, with filet mignon also working. Bone-in cuts take longer to cook.\n\nDONENESS (temperature, total cooking time). Rare: 125°F, about 6 minutes. Medium-rare: 130–135°F, about 7–8 minutes. Medium: 135–140°F, about 9–10 minutes. Medium-well: 140–150°F, about 10 minutes. Well-done: 155°F, about 12 minutes. The steak rises 5–10°F while it rests.\n\nHeads up: the article's step 6 says 120°F for medium-rare, but its own chart says 130–135°F, and the page doesn't explain the gap. Go by your thermometer and how you like it.\n\nFood safety: for the elderly, children under 7, or anyone immunocompromised, the article says to follow USDA guidance instead: at least 145°F plus a 3-minute rest.\n\nFood Network Kitchen, updated February 27, 2026. Saved from an Apple News link titled \"How to Make Steak Just Like a Steakhouse\"; the Food Network page it opens is titled \"How To Cook Steak on the Stove\"."},
   "syrups-honey-cinnamon-vanilla":{cats:["syrups"], title:"Homemade Honey Cinnamon Vanilla Syrup", serves:"8 oz", src:"katerinafaith.com", url:"https://katerinafaith.com/homemade-honey-cinnamon-vanilla-syrup/",
     ing:[{heading:"", rows:[
-      {text:"1/2 cup honey"},
-      {text:"1/2 cup granulated cane sugar"},
-      {text:"3/4 cup water"},
-      {text:"3 cinnamon sticks, broken in half"},
-      {text:"1/4 tsp salt"},
-      {text:"1/2 Tbsp vanilla extract"},
-      {text:"1/4 tsp ground cinnamon"}]}],
+      {text:"1/2 cup honey", item:"Honey", qty:0.5},
+      {text:"1/2 cup granulated cane sugar", item:"Granulated sugar", qty:0.06},
+      {text:"3/4 cup water", item:null},
+      {text:"3 cinnamon sticks, broken in half", item:"Cinnamon sticks", qty:0.5},
+      {text:"1/4 tsp salt", item:null},
+      {text:"1/2 Tbsp vanilla extract", item:"Vanilla extract", qty:0.13},
+      {text:"1/4 tsp ground cinnamon", item:"Ground cinnamon", qty:0.05}]}],
     steps:[
       "In a small saucepan, add the honey, sugar, water, salt, and cinnamon sticks. Set the vanilla extract and ground cinnamon aside.",
       "Place the saucepan over medium heat and stir until the sugar fully dissolves.",
@@ -2544,11 +2588,11 @@ const OR_BUILTIN = {
     note:"Add the vanilla and ground cinnamon off the heat to keep the flavor bright. A rolling boil cooks off too much water and makes the syrup too thick to pour; if that happens, return it to the pan with 1/3 cup water, bring to a light simmer, remove from the heat, and cool. For stronger cinnamon, steep the sticks off the heat for 10 minutes after simmering, then strain. Store in an airtight jar in the fridge up to 3 weeks and shake before using. Good in lattes, cold brew, chai, oatmeal, yogurt, pancakes, and French toast."},
   "dessert-little-debbie-christmas-tree-cake-balls":{cats:["dessert"], title:"Little Debbie Christmas Tree Cake Balls", serves:"48 balls", src:"dessertsonadime.com", url:"https://dessertsonadime.com/little-debbie-christmas-tree-cake-balls/",
     ing:[{heading:"", rows:[
-      {text:"2 boxes Little Debbie Christmas Tree Cakes (5 count each)"},
-      {text:"8 ounces cream cheese, softened"},
-      {text:"1 package (16 ounces) white candy melts"},
-      {text:"1 pouch pre-made red cookie icing"},
-      {text:"Red and green sanding sugar"}]}],
+      {text:"2 boxes Little Debbie Christmas Tree Cakes (5 count each)", item:"Little Debbie Christmas Tree Cakes", qty:2},
+      {text:"8 ounces cream cheese, softened", item:"Cream cheese", qty:1},
+      {text:"1 package (16 ounces) white candy melts", item:"White candy melts", qty:1},
+      {text:"1 pouch pre-made red cookie icing", item:"Red cookie icing", qty:1},
+      {text:"Red and green sanding sugar", item:"Sanding sugar (red & green)", qty:1}]}],
     steps:[
       "Line a baking sheet with parchment or wax paper and set it aside.",
       "Crumble the snack cakes into a large mixing bowl.",
@@ -2565,22 +2609,22 @@ const OR_BUILTIN = {
   "dessert-cinnabon-cinnamon-rolls-copycat":{cats:["dessert"], title:"Cinnabon Cinnamon Rolls (Copycat)", serves:"12 rolls", src:"dinnerthendessert.com", url:"https://dinnerthendessert.com/cinnabon-cinnamon-rolls-copycat/",
     ing:[
       {heading:"Dough", rows:[
-        {text:"1 cup warm milk, or buttermilk"},
-        {text:"2 large eggs, room temperature"},
-        {text:"1/3 cup margarine, melted"},
-        {text:"4 cups bread flour"},
-        {text:"1 teaspoon salt"},
-        {text:"1/2 cup sugar"},
-        {text:"2 1/2 teaspoons active dry yeast"}]},
+        {text:"1 cup warm milk, or buttermilk", item:"Milk", qty:0.06},
+        {text:"2 large eggs, room temperature", item:"Eggs", qty:0.17},
+        {text:"1/3 cup margarine, melted", item:"Margarine", qty:0.18},
+        {text:"4 cups bread flour", item:"Bread/all-purpose flour", qty:0.22},
+        {text:"1 teaspoon salt", item:null},
+        {text:"1/2 cup sugar", item:"Granulated sugar", qty:0.06},
+        {text:"2 1/2 teaspoons active dry yeast", item:"Active dry yeast", qty:1.1}]},
       {heading:"Filling", rows:[
-        {text:"1 cup brown sugar, packed"},
-        {text:"2 1/2 tablespoons cinnamon"},
-        {text:"1/3 cup margarine, softened"}]},
+        {text:"1 cup brown sugar, packed", item:"Dark brown sugar", qty:0.22},
+        {text:"2 1/2 tablespoons cinnamon", item:"Ground cinnamon", qty:0.3},
+        {text:"1/3 cup margarine, softened", item:"Margarine", qty:0.18}]},
       {heading:"Icing (Cooking With Karli)", rows:[
-        {text:"1/2 cup (111g) salted butter"},
-        {text:"3 cups (321g) powdered sugar"},
-        {text:"Up to 1/2 cup (120 mL) heavy whipping cream"},
-        {text:"2-3 tsp vanilla extract"}]}],
+        {text:"1/2 cup (111g) salted butter", item:"Butter", qty:0.25},
+        {text:"3 cups (321g) powdered sugar", item:"Powdered sugar", qty:0.35},
+        {text:"Up to 1/2 cup (120 mL) heavy whipping cream", item:"Heavy cream", qty:0.25},
+        {text:"2-3 tsp vanilla extract", item:"Vanilla extract", qty:0.25}]}],
     steps:[
       "In a small bowl, stir the warm milk and yeast together.",
       "In a stand mixer on medium speed, mix the sugar, melted margarine, eggs, and salt.",
@@ -2603,16 +2647,16 @@ const OR_BUILTIN = {
     note:"Icing swapped: the dinnerthendessert.com recipe uses a cream cheese icing. This entry uses the icing from Cooking With Karli instead: https://cookingwithkarli.com/cinnamon-roll-icing/\n\nTiming differs between the two sources: the roll recipe says to cool the rolls 10 minutes before icing, and the icing recipe says to ice the cinnamon rolls while warm. This entry follows the roll recipe's 10 minutes.\n\nThe icing recipe says it keeps in the fridge for 2 weeks. The source pages give no serving count for the icing and no storage advice for the rolls."},
   "appetizers-muffin-tin-pizza-bombs":{cats:["appetizers","snacks"], title:"Muffin Tin Pizza Bombs", serves:"12", src:"thekitchn.com", url:"https://www.thekitchn.com/recipe-muffin-tin-pizza-bombs-254102",
     ing:[{heading:"", rows:[
-      {text:"Cooking spray"},
-      {text:"1 pound pizza dough, at room temperature for 1 hour"},
-      {text:"6 teaspoons marinara sauce, divided, plus more for serving"},
-      {text:"24 slices pepperoni"},
-      {text:"6 ounces low-moisture mozzarella cheese, cut into 12 pieces"},
-      {text:"4 tablespoons (1/2 stick) unsalted butter, melted"},
-      {text:"1/4 teaspoon garlic powder"},
-      {text:"1/2 teaspoon kosher salt"},
-      {text:"1/4 cup grated Parmesan cheese, divided"},
-      {text:"1 1/2 teaspoons Italian seasoning, divided"}]}],
+      {text:"Cooking spray", item:"Cooking spray", qty:0.1},
+      {text:"1 pound pizza dough, at room temperature for 1 hour", item:"Pizza dough", qty:1},
+      {text:"6 teaspoons marinara sauce, divided, plus more for serving", item:"Pasta sauce", qty:0.5},
+      {text:"24 slices pepperoni", item:"Pepperoni", qty:0.5},
+      {text:"6 ounces low-moisture mozzarella cheese, cut into 12 pieces", item:"Mozzarella (low-moisture block)", qty:0.75},
+      {text:"4 tablespoons (1/2 stick) unsalted butter, melted", item:"Butter", qty:0.25},
+      {text:"1/4 teaspoon garlic powder", item:null},
+      {text:"1/2 teaspoon kosher salt", item:null},
+      {text:"1/4 cup grated Parmesan cheese, divided", item:"Grated Parmesan", qty:0.2},
+      {text:"1 1/2 teaspoons Italian seasoning, divided", item:null}]}],
     steps:[
       "Set an oven rack in the middle position and heat the oven to 375°F. Coat a 12-cup muffin tin with cooking spray.",
       "Divide the dough into 12 equal pieces, about 1 1/4 ounces each. Roll each piece into a ball, then flatten and stretch it into a 3 to 4-inch round.",
@@ -2622,11 +2666,11 @@ const OR_BUILTIN = {
     note:"Source note: thekitchn.com blocked automated fetching (403), so this entry was transcribed from copies that credit The Kitchn (Just A Pinch and Recipe Cart; Recipe Cart and recipething had the full steps). Ingredients matched across all three copies. Compare against the original page if you want to be sure.\n\nThe copies say to stir in \"garlic\" in the butter step, but the ingredient list only has 1/4 teaspoon garlic powder. This entry uses the garlic powder. The 12 servings figure comes from the Recipe Cart copy. No prep or cook time was given."},
   "sauces-toum-lebanese-garlic-sauce":{cats:["sauces","appetizers"], title:"Toum (Lebanese Garlic Sauce)", serves:"36", src:"unicornsinthekitchen.com", url:"https://www.unicornsinthekitchen.com/best-lebanese-garlic-sauce-toum/",
     ing:[{heading:"", rows:[
-      {text:"1 cup garlic cloves (about 3 heads of garlic)"},
-      {text:"1/3 cup cold water"},
-      {text:"1/4 cup lemon juice (about 1 lemon)"},
-      {text:"1 1/2 teaspoons kosher salt"},
-      {text:"3 cups vegetable oil"}]}],
+      {text:"1 cup garlic cloves (about 3 heads of garlic)", item:"Garlic", qty:3},
+      {text:"1/3 cup cold water", item:null},
+      {text:"1/4 cup lemon juice (about 1 lemon)", item:"Lemon", qty:1},
+      {text:"1 1/2 teaspoons kosher salt", item:null},
+      {text:"3 cups vegetable oil", item:"Vegetable/peanut oil", qty:0.5}]}],
     steps:[
       "Peel the garlic cloves and cut them in half lengthwise to remove the green sprout (germ).",
       "Add the garlic cloves and the cold water to the bowl of a food processor. Blend to mince the garlic. Stop the food processor and scrape down the sides of the bowl with a spatula.",
@@ -2665,6 +2709,98 @@ function orTextToIng(txt){
   if(cur.rows.length||cur.heading) groups.push(cur);
   return groups.filter(g=>g.rows.length);
 }
+/* ---- Grocery matching and list picks ---- */
+// A row with item:"name" is priced, item:null is left off, and no item property is unmatched.
+// Saved copies of built-ins (tag or text edits) inherit matches from the built-in by line text.
+function orLinkedIng(k){
+  const r=orAll()[k]; if(!r) return [];
+  const base={};
+  if(OR_BUILTIN[k]) OR_BUILTIN[k].ing.forEach(g=>g.rows.forEach(x=>{ base[x.text]=x; }));
+  return r.ing.map(g=>({heading:g.heading, rows:g.rows.map(x=>
+    (x.item===undefined && base[x.text]) ? Object.assign({}, base[x.text]) : Object.assign({}, x))}));
+}
+function orPicked(slot){ const all=orAll(); return Object.keys(orPicks[slot]).filter(k=>all[k]).sort(); }
+function orUnmatched(slot){
+  return orPicked(slot).map(k=>({title:orAll()[k].title,
+    lines:flattenRows(orLinkedIng(k)).filter(x=>x.item===undefined).map(x=>({id:"or-"+k+"__"+slug(x.text), text:x.text}))
+  })).filter(g=>g.lines.length);
+}
+function orLineHTML(slot,e){
+  const ck=e.checked?"checked":"";
+  return `<li class="${ck}" data-id="${e.id}">
+    <input type="checkbox" ${ck} onchange="toggleCheck('${slot}','${e.id}',this)">
+    <label><span class="nm">${escHTML(e.text)}</span><span class="qty">${escHTML(e.title)}</span></label></li>`;
+}
+function gqty(slot){
+  const out={};
+  effectiveGrocery(slot).forEach(s=>s.items.forEach(e=>{ out[gid(s.sec,e.item.n)]=e.qty; }));
+  return out;
+}
+// Run a change that can add to the lists; anything already checked off whose quantity goes up
+// is unchecked, because there is now more of it to buy.
+function orKeepChecksHonest(change){
+  const before={A:gqty('A'), B:gqty('B')};
+  change();
+  ['A','B'].forEach(slot=>{
+    const after=gqty(slot); let touched=false;
+    Object.keys(checks[slot]).forEach(id=>{ if((after[id]||0) > (before[slot][id]||0)){ delete checks[slot][id]; touched=true; } });
+    if(touched) save(ckChecks(CTX[slot].key), checks[slot]);
+    renderGrocery(slot);
+  });
+}
+function orTogglePick(slot,k,on){
+  orKeepChecksHonest(()=>{ if(on) orPicks[slot][k]=1; else delete orPicks[slot][k]; });
+  save(ckOrPicks(CTX[slot].key), orPicks[slot]);
+  toast((on?"Added to":"Removed from")+" Cycle "+slot+" list");
+}
+function orPickHTML(k){
+  return `<div class="or-tags or-picks">`+['A','B'].map(s=>`<label><input type="checkbox" id="orPick${s}" ${orPicks[s][k]?"checked":""} onchange="orTogglePick('${s}','${k}',this.checked)"> <strong>Cycle ${s} grocery list</strong> <span class="date-range">${fmtShort(CTX[s].start)} – ${fmtShort(CTX[s].end)}</span></label>`).join("")+`</div>`;
+}
+function orMatchOpen(k){ orView={k, match:orLinkedIng(k)}; newItemDraft=null; renderOther(); }
+function orMatchCancel(){ orView={k:orView.k}; renderOther(); }
+function orMatchRow(i){ return flattenRows(orView.match)[i]; }
+function orMatchSetItem(i,val){
+  const row=orMatchRow(i);
+  if(val==="__new__"){ orView.newFor=i; renderOther(); return; }
+  if(val==="__none__"){ delete row.item; delete row.qty; }
+  else if(val==="__skip__"){ row.item=null; delete row.qty; }
+  else { row.item=val; if(!(row.qty>0)) row.qty=1; }
+  renderOther();
+}
+function orMatchSetQty(i,val){ const n=parseFloat(val); orMatchRow(i).qty=(isNaN(n)||n<0)?0:n; }
+function orMatchNewCancel(){ delete orView.newFor; renderOther(); }
+function orMatchNewSave(){
+  const f=readItemForm('orItem');
+  if(!f.n){ toast("Item name required"); return; }
+  if(allItems().some(i=>i.n.toLowerCase()===f.n.toLowerCase())){ toast("An item with that name already exists"); return; }
+  customItems.push(f); saveCustomItems();
+  buildCatalog(); ensureDefaults(); renderCatalog();
+  const i=orView.newFor; delete orView.newFor;
+  orMatchSetItem(i, f.n);
+}
+function orMatchSave(){
+  const k=orView.k, ing=orView.match;
+  orKeepChecksHonest(()=>{ otherRecipes[k]=Object.assign({}, orAll()[k], {ing}); });
+  saveOther(); orView={k}; renderOther(); toast("Matches saved");
+}
+function orMatchHTML(){
+  const items=allItems().filter(i=>!i.always);
+  let i=0;
+  const groups=orView.match.map(g=>(g.heading?`<div class="sub-h">${escHTML(g.heading)}</div>`:"")+g.rows.map(r=>{
+    const n=i++, linked=r.item?items.find(x=>x.n===r.item):null;
+    const sel=r.item===undefined?"__none__":r.item===null?"__skip__":r.item;
+    const opt=(v,label)=>`<option value="${escHTML(v)}" ${sel===v?"selected":""}>${escHTML(label)}</option>`;
+    return `<div class="ing-row-editor"><span class="ing-text-in">${escHTML(r.text)}</span>
+      <select class="ing-link-sel" onchange="orMatchSetItem(${n},this.value)">${opt("__none__","List as written (no price)")}${opt("__skip__","Don't put on the list")}${items.map(x=>opt(x.n,x.n)).join("")}<option value="__new__">+ Create new item…</option></select>
+      ${linked?`<input type="number" step="0.01" min="0" class="ing-qty-in" value="${r.qty}" onchange="orMatchSetQty(${n},this.value)"><span class="ing-unit-lbl">${escHTML(linked.unit||"")}</span>`:""}</div>`;
+  }).join("")).join("");
+  return `<button class="btn-reset" style="margin-bottom:12px" onclick="orMatchCancel()">← Cancel</button>
+    <article class="recipe" id="orMatch"><h3>${escHTML(orAll()[orView.k].title)}</h3>
+    <p class="edit-hint">Pick the grocery item for each line and how much of 1 package it uses (0.25 box of butter = 1 stick). Totals round up.</p>
+    ${groups}${orView.newFor!==undefined?itemFormHTML('orItem', {}, false, 'orMatchNewSave()', 'orMatchNewCancel()'):""}
+    <div class="recipe-edit-actions"><button class="btn-edit" onclick="orMatchSave()">💾 Save matches</button>
+    <button class="btn-reset" onclick="orMatchCancel()">Cancel</button></div></article>`;
+}
 function renderOther(){
   const sub=document.getElementById("orSub"), body=document.getElementById("orBody");
   if(!sub||!body) return;
@@ -2675,6 +2811,7 @@ function renderOther(){
     + (orCat!=="all" && otherCats.some(c=>c.id===orCat) ? `<button class="or-x" title="Delete this tab" onclick="orDeleteCat('${orCat}')">🗑️</button>` : "")
     + `<button class="or-add" onclick="orAddCat()">＋ Add tab</button>`;
   if(orView && orView.draft){ body.innerHTML=orFormHTML(); return; }
+  if(orView && orView.match){ body.innerHTML=orMatchHTML(); return; }
   if(orView && orView.k){ body.innerHTML=orDetailHTML(orView.k); return; }
   const all=orAll(), keys=orKeys(orCat);
   body.innerHTML = `<button class="btn-edit" style="margin-bottom:14px" onclick="orNew()">➕ Add a recipe</button>`
@@ -2740,8 +2877,10 @@ function orDetailHTML(k){
   return `<button class="btn-reset" style="margin-bottom:12px" onclick="orBack()">← Back</button>
     <article class="recipe"><h3>${escHTML(r.title)}</h3>
     <div class="meta">${escHTML(orCatNames(r))}${r.serves?" · Serves "+escHTML(r.serves):""} · Source: ${link}</div>
+    ${orPickHTML(k)}
     <button class="btn-edit" style="margin:8px 0" onclick="orEdit('${k}')">✏️ Edit</button>
     <button class="btn-reset" style="margin:8px 0 8px 8px" onclick="pdfOther('${k}')">📄 Share PDF</button>
+    <button class="btn-reset" style="margin:8px 0 8px 8px" onclick="orMatchOpen('${k}')">🛒 Match grocery items</button>
     <div class="cols"><div><h4>Ingredients</h4>${ingHTML(r.ing)}</div>
     <div><h4>Instructions</h4><ol class="steps">${r.steps.map(s=>`<li>${escHTML(s)}</li>`).join("")}</ol>${note}</div></div></article>`;
 }
@@ -2778,6 +2917,10 @@ function orCancel(){ const k=orView.draft.key; orView = k ? {k} : null; renderOt
 function orSave(){
   const d=orView.draft, g=id=>document.getElementById(id).value;
   const title=g("orfTitle").trim(), ing=orTextToIng(g("orfIng"));
+  if(d.key){
+    const old={}; flattenRows(orLinkedIng(d.key)).forEach(x=>{ old[x.text]=x; });
+    ing.forEach(gr=>{ gr.rows=gr.rows.map(x=>old[x.text]?Object.assign({}, old[x.text]):x); });
+  }
   const steps=g("orfSteps").split("\n").map(s=>s.trim()).filter(Boolean);
   const cats=[...document.querySelectorAll('#orfCats input:checked')].map(i=>i.value);
   if(!title){ toast("Title required"); return; }
@@ -2790,15 +2933,17 @@ function orSave(){
   }
   const prev=orAll()[key]||{};
   const url=g("orfUrl").trim();
-  otherRecipes[key]={cats, title, serves:g("orfServes").trim(), ing, steps,
-    url, src:url?(prev.url===url&&prev.src?prev.src:url.replace(/^https?:\/\/(www\.)?/,"").split("/")[0]):"", note:prev.note||""};
+  orKeepChecksHonest(()=>{ otherRecipes[key]={cats, title, serves:g("orfServes").trim(), ing, steps,
+    url, src:url?(prev.url===url&&prev.src?prev.src:url.replace(/^https?:\/\/(www\.)?/,"").split("/")[0]):"", note:prev.note||""}; });
   saveOther();
   orView={k:key}; renderOther(); toast("Recipe saved");
 }
 function orDelete(k){
   if(OR_BUILTIN[k]||!otherRecipes[k]) return;
   if(!confirm("Delete this recipe? This can't be undone.")) return;
-  delete otherRecipes[k]; saveOther(); orView=null; renderOther(); toast("Recipe deleted");
+  delete otherRecipes[k]; saveOther();
+  ['A','B'].forEach(slot=>{ if(orPicks[slot][k]){ delete orPicks[slot][k]; save(ckOrPicks(CTX[slot].key),orPicks[slot]); } renderGrocery(slot); });
+  orView=null; renderOther(); toast("Recipe deleted");
 }
 function orAddCat(){
   const name=(prompt("Name for the new tab (e.g. Breakfast, Drinks, Sides):")||"").trim();
@@ -2837,7 +2982,7 @@ const firebaseConfig = {
   appId: "1:397414816682:web:0e015377f2f207e64a69d3"
 };
 let syncRef=null, applyingRemote=false, myRev=null, pushTimer=null, seq=0;
-let remoteChecksAll={}, remoteCustomAll={}, remoteMealsAll={}, remoteScaleAll={};
+let remoteChecksAll={}, remoteCustomAll={}, remoteMealsAll={}, remoteScaleAll={}, remoteOrPicksAll={};
 const DEVICE = (function(){ let d=null; try{d=localStorage.getItem('mp_device');}catch(e){} if(!d){ d='d-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); try{localStorage.setItem('mp_device',d);}catch(e){} } return d; })();
 function setSyncStatus(t){ var el=document.getElementById('syncDot'); if(el) el.innerHTML=t; }
 function syncInit(){
@@ -2873,6 +3018,11 @@ function applyRemote(data){
     remoteScaleAll  = s.mealScale||{};
     recipeEdits = s.recipeEdits||{};
     purgeStaleRecipeEdits();
+    if(s.orPicks!==undefined){   // payloads that predate list picks keep the local copy
+      remoteOrPicksAll = s.orPicks;
+      orPicks.A = remoteOrPicksAll[CTX.A.key]||{};  orPicks.B = remoteOrPicksAll[CTX.B.key]||{};
+    }
+    save(ckOrPicks(CTX.A.key),orPicks.A); save(ckOrPicks(CTX.B.key),orPicks.B);
     checks.A = remoteChecksAll[CTX.A.key]||{};  checks.B = remoteChecksAll[CTX.B.key]||{};
     custom.A = remoteCustomAll[CTX.A.key]||[];  custom.B = remoteCustomAll[CTX.B.key]||[];
     mealPlan.A = normalizeMenu(remoteMealsAll[CTX.A.key] || defaultMenu(CTX.A.key));
@@ -2897,8 +3047,9 @@ function syncPush(){
   remoteCustomAll[CTX.A.key]=custom.A; remoteCustomAll[CTX.B.key]=custom.B;
   remoteMealsAll[CTX.A.key]=mealPlan.A; remoteMealsAll[CTX.B.key]=mealPlan.B;
   remoteScaleAll[CTX.A.key]=mealScale.A; remoteScaleAll[CTX.B.key]=mealScale.B;
+  remoteOrPicksAll[CTX.A.key]=orPicks.A; remoteOrPicksAll[CTX.B.key]=orPicks.B;
   myRev = DEVICE+"-"+(++seq);
-  const state = JSON.stringify({staples:staplePrices, prices:prices, store:storeSel, unit:unitSel, checks:remoteChecksAll, custom:remoteCustomAll, meals:remoteMealsAll, mealScale:remoteScaleAll, recipeEdits:recipeEdits, customItems:customItems, customRecipes:customRecipes, otherRecipes:otherRecipes, otherCats:otherCats, recCats:recCats});
+  const state = JSON.stringify({staples:staplePrices, prices:prices, store:storeSel, unit:unitSel, checks:remoteChecksAll, custom:remoteCustomAll, meals:remoteMealsAll, mealScale:remoteScaleAll, recipeEdits:recipeEdits, customItems:customItems, customRecipes:customRecipes, otherRecipes:otherRecipes, otherCats:otherCats, recCats:recCats, orPicks:remoteOrPicksAll});
   syncRef.set({rev:myRev, updatedAt:Date.now(), state:state}).catch(function(e){ console.warn('sync push failed',e); });
 }
 
