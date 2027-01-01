@@ -379,7 +379,7 @@
 
   <section class="panel" id="otherRecipes">
     <h2 class="section-title">Other Recipes</h2>
-    <p class="lead">Appetizers, sourdough, dessert, snacks, syrups — anything that isn't a dinner main. These stay out of the two-week rotation. Open one to add it to a grocery list.</p>
+    <p class="lead">Appetizers, bread, dessert, snacks, syrups — anything that isn't a dinner main. These stay out of the two-week rotation. Open one to add it to a grocery list.</p>
     <div id="orSub" class="or-sub"></div>
     <div id="orBody"></div>
   </section>
@@ -2287,11 +2287,12 @@ function openRecipe(k,slot,i){
 }
 
 /* ============================ OTHER RECIPES ============================ */
-// Non-dinner recipes (appetizers, sourdough, dessert, snacks, plus user-made tabs). Kept in their
+// Non-dinner recipes (appetizers, bread, dessert, snacks, plus user-made tabs). Kept in their
 // own stores so they never enter allRecipeKeys() or the meal rotation. They reach a grocery list
 // only when picked on their detail page.
 // Ingredients are plain text lines; "Heading:" lines start a new group.
-const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Sourdough"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"},{id:"sauces",name:"Sauces"}];
+// The Bread tab keeps its original id "sourdough": synced copies of recipes store tab ids.
+const OR_DEFAULT_CATS = [{id:"appetizers",name:"Appetizers"},{id:"sourdough",name:"Bread"},{id:"dessert",name:"Dessert"},{id:"snacks",name:"Snacks"},{id:"syrups",name:"Syrups"},{id:"tallow",name:"Beef Tallow"},{id:"steak",name:"Steak"},{id:"sauces",name:"Sauces"}];
 const OR_BUILTIN = {
   "sourdough-simple-bread":{cats:["sourdough"], title:"Homemade Sourdough Bread, Step by Step", serves:"1 loaf", src:"alexandracooks.com", url:"https://alexandracooks.com/2017/10/24/artisan-sourdough-made-simple-sourdough-bread-demystified-a-beginners-guide-to-sourdough-baking/",
     ing:[{heading:"", rows:[
@@ -2493,6 +2494,27 @@ const OR_BUILTIN = {
       "Unwrap and bake another 5–8 minutes, until toasty and golden at the edges. The middle should be slightly dried out but soft, not wet. For an extra-crispy top, broil 30–45 seconds and watch closely, since it burns fast.",
       "Let cool slightly, then slice into 1-inch-thick slices with a bread knife. Serve right away."],
     note:"Oval loaves work best. Store-bought or homemade sourdough both work. Use fresh garlic and garlic powder together, and skip jarred or pre-chopped garlic. Grate the Parmesan fresh; Parmigiano-Reggiano or Pecorino Romano also work. Dried oregano can replace the Italian seasoning. With salted butter, leave out the added salt. Extra garlic butter keeps in the fridge 1–2 weeks, per the author in a reader comment; the page gives no storage advice for the baked bread. About 296 calories per 2 slices."},
+  "bread-simply-sandwich-bread":{cats:["sourdough"], title:"Simply Sandwich Bread", serves:"1 loaf", src:"sallysbakingaddiction.com", url:"https://sallysbakingaddiction.com/sandwich-bread/",
+    ing:[{heading:"", rows:[
+      {text:"1 cup (240 ml) water, warmed to about 110°F", item:null},
+      {text:"1/4 cup (60 ml) whole milk, warmed to about 110°F", item:"Milk", qty:0.02},
+      {text:"2 1/4 tsp (7 g, 1 standard packet) instant or active dry yeast", item:"Instant yeast", qty:1},
+      {text:"2 Tbsp (25 g) granulated sugar", item:null},
+      {text:"4 Tbsp (56 g) unsalted butter, softened to room temperature", item:"Butter", qty:0.13},
+      {text:"1 1/2 tsp table salt", item:null},
+      {text:"3 1/3 cups (420–430 g) bread flour or all-purpose flour, spooned and leveled, plus more as needed", item:"Bread/all-purpose flour", qty:0.19},
+      {text:"Olive oil or nonstick spray, for greasing the bowl and pan", item:null}]}],
+    steps:[
+      "Whisk the warm water, warm milk, yeast, and sugar in the bowl of a stand mixer fitted with the dough hook. Cover and let sit 5 minutes, until foamy on top.",
+      "Add the butter, salt, and 1 cup of the flour. Beat on low for 30 seconds, scrape down the bowl, and add another cup of flour. Beat on medium until mostly combined; a few chunks of butter are fine. Add the rest of the flour and beat on medium about 2 minutes, until the dough comes together and pulls away from the sides of the bowl.",
+      "Knead 5–8 full minutes, either in the mixer or by hand on a lightly floured surface. If the dough gets too sticky, add flour 1 teaspoon at a time. It should stay soft and slightly tacky. It's ready when it slowly bounces back from a poke, or when a small piece stretches thin enough to let light through without tearing.",
+      "Lightly grease a large bowl. Turn the dough in it to coat all sides, cover, and let rise 1–2 hours, until doubled.",
+      "Grease a 9×5-inch loaf pan. Punch the dough down. On a lightly floured surface, roll it into a rectangle of about 8×15 inches, then roll that up into an 8-inch log and set it in the pan.",
+      "Cover and let rise about 1 hour, until the dough is about 1 inch above the rim of the pan.",
+      "Move the oven rack to a lower position and preheat the oven to 350°F.",
+      "Bake 32–36 minutes, until golden brown on top. Tent loosely with foil if the top browns too fast, usually around the 20-minute mark. The loaf is done when it sounds hollow when tapped, or when the center reads 195–200°F.",
+      "Cool a few minutes in the pan on a wire rack, then take the loaf out and slice."],
+    note:"No sourdough starter needed. Allow about 4 hours start to finish, mostly rising.\n\nBread flour makes a chewier loaf and is the one the author recommends. All-purpose works too. Without a mixer, stir the dough together with a large wooden spoon or silicone spatula, then knead by hand.\n\nOVERNIGHT. Shape the loaf, cover it in the pan, and refrigerate up to about 15 hours. Take it out at least 3 hours before you need the bread, let it rise covered on the counter 1–2 hours, then bake.\n\nSTORAGE. Keeps tightly covered 6 days at room temperature or 10 days in the fridge. Freeze the baked loaf up to 3 months, or freeze the shaped, unbaked loaf in its greased pan, tightly covered, up to 3 months."},
   "appetizers-garlic-parmesan-steak-fries":{cats:["appetizers"], title:"Garlic Parmesan Baked Steak Fries", serves:"", src:"the36thavenue.com", url:"https://www.the36thavenue.com/baked-garlic-parmesan-steak-fries/",
     ing:[{heading:"", rows:[
       {text:"6–7 medium russet potatoes, cleaned and cut into fry-size pieces", item:"Yukon gold / russet potatoes", qty:0.6},
